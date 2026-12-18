@@ -7,267 +7,347 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f7f8fa;
       --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: rgba(15, 23, 42, 0.07);
-      --accent: #2563eb;
-      --accent-2: #4f46e5;
-      --ok: #059669;
+      --surface-2: #f2f4f6;
+      --ink: #191f28;
+      --ink-2: #4e5968;
+      --muted: #8b95a1;
+      --line: #e5e8eb;
+      --line-strong: #d1d6db;
+      --accent: #3182f6;
+      --accent-hover: #1b64da;
+      --accent-soft: #e8f3ff;
+      --ok: #0a7d4f;
+      --ok-soft: #e7f7ef;
+      --warn: #b45309;
+      --warn-soft: #fff4e5;
+      --danger: #d92d20;
+      --danger-soft: #ffecee;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(at 15% 0%, rgba(59, 130, 246, 0.06) 0px, transparent 48%),
-        radial-gradient(at 85% 0%, rgba(99, 102, 241, 0.06) 0px, transparent 48%);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      letter-spacing: -0.014em;
+      letter-spacing: -0.015em;
     }
     .glass-nav {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
       border-bottom: 1px solid var(--line);
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 20px;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.025), 0 8px 24px rgba(15,23,42,0.03);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
     }
     .card-subtle {
-      background: #f8fafc;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 12px;
     }
     .brand-grad {
-      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      background: linear-gradient(135deg, #3182f6 0%, #2563eb 100%);
     }
-    .telemetry-dock {
-      background: linear-gradient(135deg, #f8faff 0%, #eff6ff 55%, #ecfdf5 100%);
-      border: 1px solid rgba(37, 99, 235, 0.16);
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    .dropzone-active {
-      border-color: #2563eb !important;
-      background-color: rgba(37, 99, 235, 0.04) !important;
-      transform: scale(1.003);
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink-2);
+      border: 1px solid var(--line-strong);
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover { background: var(--surface-2); color: var(--ink); border-color: #b0b8c1; }
+    .input-clean {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .input-clean:hover { background: #ebedf0; }
+    .input-clean:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.14);
+      outline: none;
     }
     .seg-btn {
-      transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+      position: relative;
+      color: var(--ink-2);
+      font-weight: 500;
+      border-radius: 10px;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
+    .seg-btn:hover { color: var(--ink); background: rgba(25, 31, 40, 0.04); }
     .seg-btn.active {
-      background: #ffffff;
-      color: #1e293b;
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1), 0 0 0 0.5px rgba(37, 99, 235, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--accent-soft);
     }
     .view-pill.active {
       background: #ffffff;
-      color: #2563eb;
+      color: var(--accent);
       font-weight: 600;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+    }
+    .floating-dock {
+      position: sticky;
+      bottom: 16px;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(49, 130, 246, 0.24);
+      box-shadow: 0 12px 32px -4px rgba(16, 24, 40, 0.12), 0 4px 12px -2px rgba(49, 130, 246, 0.08);
+      border-radius: 16px;
+    }
+    .dropzone-active {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+    }
+    .global-drop-overlay {
+      background: rgba(232, 243, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .drawer-backdrop {
-      background: rgba(17, 17, 19, 0.32);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(25, 31, 40, 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
     .drawer-panel {
-      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.12);
+      box-shadow: -12px 0 40px rgba(16, 24, 40, 0.14);
     }
     .toast {
       position: fixed;
-      bottom: 28px;
+      bottom: 84px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 70;
-      background: rgba(17, 17, 19, 0.92);
-      backdrop-filter: blur(14px);
+      background: #191f28;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(16, 24, 40, 0.22);
     }
     .tabular { font-variant-numeric: tabular-nums; }
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.14); border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(25, 31, 40, 0.16); border-radius: 99px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    tbody tr.selectable-row { cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- Glass Top Navigation -->
+<body class="min-h-screen pb-10">
+  <!-- Global Drag & Drop Overlay -->
+  <div id="globalDropOverlay" class="hidden fixed inset-0 z-[80] global-drop-overlay flex items-center justify-center p-6 pointer-events-none">
+    <div class="bg-white border-2 border-dashed border-[#3182f6] rounded-2xl px-10 py-8 text-center shadow-xl">
+      <div class="w-12 h-12 rounded-2xl bg-[#e8f3ff] text-[#3182f6] flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+      </div>
+      <p class="text-base font-bold text-[#191f28]">여기에 검색어 보고서를 놓으세요</p>
+      <p class="text-xs text-[#4e5968] mt-1">.xlsx · .xls · .csv 파일을 즉시 분석합니다</p>
+    </div>
+  </div>
+
+  <!-- Clean Unified Sticky Header + Tab Navigation -->
   <header class="glass-nav sticky top-0 z-30">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-[10px] brand-grad text-white font-semibold flex items-center justify-center shrink-0 text-[11px] tracking-wider shadow-sm shadow-blue-500/20">AD</div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-[15px] font-semibold text-[#111113] tracking-[-0.025em] truncate">쇼핑검색 제외 키워드 스튜디오</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-black/[0.05] text-[#6e6e73]">Phrase Match</span>
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Row -->
+      <div class="h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-[10px] brand-grad text-white font-bold flex items-center justify-center shrink-0 text-[11px] tracking-tight shadow-sm">NK</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-[15px] font-bold text-[#191f28] tracking-[-0.02em] truncate">쇼핑검색 제외 키워드 스튜디오</h1>
+              <span id="dataBadge" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#f2f4f6] text-[#4e5968] truncate max-w-[300px]">대기 중 · 파일 업로드 필요</span>
+            </div>
           </div>
-          <p id="dataBadge" class="text-[11px] text-slate-500 truncate">대기 중 · 검색어 보고서 파일을 업로드해 주세요</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="headerProgressWrap" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#f2f4f6]">
+            <span id="headerDoneText" class="text-[11px] font-semibold text-[#4e5968] tabular">완료 0/0</span>
+            <div class="w-16 h-1.5 bg-[#d1d6db] rounded-full overflow-hidden">
+              <div id="headerDoneBar" class="h-full bg-[#3182f6] rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+            <button id="resetDoneBtn" class="text-[11px] text-[#8b95a1] hover:text-[#d92d20] cursor-pointer transition" title="완료 체크 초기화">초기화</button>
+          </div>
+
+          <label class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[#3182f6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 15V4m0 0L8 8m4-4l4 4"/></svg>
+            <span>파일 열기</span>
+            <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+          <button id="loadDemoBtn" class="btn-secondary px-3 py-1.5 text-xs rounded-lg cursor-pointer">샘플</button>
+          <button id="clearDataBtn" class="hidden px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#d92d20] bg-[#ffecee] hover:bg-rose-100 cursor-pointer transition">비우기</button>
+          <button id="exportExcelBtn" class="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs rounded-lg cursor-pointer shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            <span class="hidden sm:inline">엑셀 다운로드</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/[0.04]">
-          <span id="headerDoneText" class="text-[11px] font-medium text-[#6e6e73] tabular">완료 0/0</span>
-          <div class="w-20 h-1.5 bg-black/[0.08] rounded-full overflow-hidden">
-            <div id="headerDoneBar" class="h-full brand-grad rounded-full transition-all duration-300" style="width:0%"></div>
-          </div>
-          <button id="resetDoneBtn" class="text-[11px] text-[#6e6e73] hover:text-rose-600 cursor-pointer transition" title="완료 체크 초기화">초기화</button>
-        </div>
-        <button id="exportExcelBtn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full bg-white text-blue-600 border border-blue-200/90 hover:bg-blue-50 hover:border-blue-300 transition cursor-pointer shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-          캠페인별 엑셀 다운로드
+      <!-- Integrated Tab Bar -->
+      <nav class="flex items-center gap-1 overflow-x-auto pb-2 -mx-1 px-1 thin-scroll">
+        <button class="seg-btn active px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="summary">
+          <span>그룹별 요약</span>
         </button>
-      </div>
+        <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="candidates">
+          <span>바로등록 추천(구문)</span>
+          <span id="tabBadgePhrase" class="hidden px-1.5 py-0.2 rounded-md text-[10.5px] font-bold bg-[#3182f6]/12 text-[#3182f6] tabular">0</span>
+        </button>
+        <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="exact">
+          <span>일치 제외 추천</span>
+          <span id="tabBadgeExact" class="hidden px-1.5 py-0.2 rounded-md text-[10.5px] font-bold bg-[#0a7d4f]/12 text-[#0a7d4f] tabular">0</span>
+        </button>
+        <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="oneclick">
+          <span>1회 클릭 고단가</span>
+        </button>
+        <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="dictionary">
+          <span>제외 사전 & 보호 설정</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-    <!-- Minimal Precision Dropzone -->
-    <section id="dropzone" class="card px-6 py-4 border-dashed border-black/15 transition-all duration-200">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="space-y-0.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-[14px] font-semibold text-[#111113]">네이버 검색어 보고서 업로드</h2>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-600/10 text-[#059669]">100% 브라우저 로컬 처리</span>
-          </div>
-          <p class="text-xs text-[#6e6e73]">.xlsx, .xls, .csv 원본 파일을 끌어다 놓으면 헤더를 자동 인식해 캠페인·그룹별 구문 제외 후보와 핵심·모델명 키워드를 분석합니다.</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <label class="inline-flex items-center justify-center px-4 py-2 text-xs font-medium rounded-full bg-[#0071e3] text-white hover:bg-[#0077ed] cursor-pointer transition shadow-sm">
-            파일 선택
-            <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-          </label>
-          <button id="loadDemoBtn" class="px-3.5 py-2 text-xs font-medium rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200/80 cursor-pointer transition">샘플 체험</button>
-          <button id="clearDataBtn" class="hidden px-3.5 py-2 text-xs font-medium rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer transition">초기화</button>
-        </div>
-      </div>
-      <div id="uploadStatus" class="hidden mt-3 text-xs font-medium text-[#059669] bg-emerald-50/70 border border-emerald-200/60 rounded-xl px-3.5 py-2"></div>
-    </section>
-
-    <!-- Segmented Pill Control -->
-    <div class="flex items-center justify-between gap-3 overflow-x-auto pb-0.5">
-      <div class="inline-flex p-1 rounded-full bg-black/[0.05] gap-0.5 shrink-0">
-        <button class="seg-btn active px-4 py-1.5 text-xs sm:text-[13px] text-[#6e6e73] rounded-full whitespace-nowrap cursor-pointer" data-tab="summary">그룹별 요약</button>
-        <button class="seg-btn px-4 py-1.5 text-xs sm:text-[13px] text-[#6e6e73] rounded-full whitespace-nowrap cursor-pointer" data-tab="candidates">바로등록 추천(구문)</button>
-        <button class="seg-btn px-4 py-1.5 text-xs sm:text-[13px] text-[#6e6e73] rounded-full whitespace-nowrap cursor-pointer" data-tab="exact">일치 제외 추천</button>
-        <button class="seg-btn px-4 py-1.5 text-xs sm:text-[13px] text-[#6e6e73] rounded-full whitespace-nowrap cursor-pointer" data-tab="oneclick">1회 클릭 고단가</button>
-        <button class="seg-btn px-4 py-1.5 text-xs sm:text-[13px] text-[#6e6e73] rounded-full whitespace-nowrap cursor-pointer" data-tab="dictionary">제외 사전 & 보호 설정</button>
-      </div>
-    </div>
-
-    <!-- Precision Telemetry KPI Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card p-5 flex flex-col justify-between">
-        <p class="text-[11px] font-medium text-[#6e6e73]">분석 대상 총비용</p>
-        <p id="kpiTotalCost" class="text-xl sm:text-[28px] font-semibold tracking-[-0.035em] text-[#111113] mt-2 tabular">-</p>
-        <p id="kpiGroupCount" class="text-[11px] text-[#6e6e73] mt-2">-</p>
-      </div>
-      <div class="card p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] font-medium text-[#6e6e73]">비구매전환 비용</p>
-          <span id="kpiNoncShare" class="text-[11px] font-semibold text-rose-600 tabular">-</span>
-        </div>
-        <p id="kpiNoncCost" class="text-xl sm:text-[28px] font-semibold tracking-[-0.035em] text-[#111113] mt-2 tabular">-</p>
-        <div class="w-full h-1 bg-black/[0.06] rounded-full mt-3 overflow-hidden">
-          <div id="kpiNoncBar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width:0%"></div>
-        </div>
-      </div>
-      <div class="card p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] font-medium text-[#059669]">구문 제외 절감 기대액</p>
-          <span id="kpiSaveShare" class="text-[11px] font-semibold text-[#059669] tabular">-</span>
-        </div>
-        <p id="kpiSaveCost" class="text-xl sm:text-[28px] font-semibold tracking-[-0.035em] text-[#059669] mt-2 tabular">-</p>
-        <div class="w-full h-1 bg-emerald-600/15 rounded-full mt-3 overflow-hidden">
-          <div id="kpiSaveBar" class="h-full bg-[#059669] rounded-full transition-all duration-500" style="width:0%"></div>
-        </div>
-      </div>
-      <div class="card p-5 flex flex-col justify-between">
-        <p class="text-[11px] font-medium text-[#6e6e73]">같은 그룹 전환 충돌</p>
-        <p id="kpiCollision" class="text-xl sm:text-[28px] font-semibold tracking-[-0.035em] text-[#111113] mt-2 tabular">0건</p>
-        <p class="text-[11px] text-[#6e6e73] mt-2">CONTAINS 부분 문자열 전수 검증</p>
-      </div>
-    </section>
+  <main class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <!-- Compact Status Banner (visible only when data is loaded) -->
+    <div id="uploadStatus" class="hidden flex items-center justify-between gap-3 text-xs font-medium text-[#0a7d4f] bg-[#e7f7ef] border border-[#0a7d4f]/15 rounded-xl px-4 py-2.5"></div>
 
     <!-- TAB 1: SUMMARY -->
     <section id="tab-summary" class="space-y-5">
-      <div id="emptySummaryState" class="card p-10 text-center space-y-3">
-        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
-        </div>
-        <h3 class="text-base font-semibold text-slate-900">검색어 보고서 파일을 업로드해 시작하세요</h3>
-        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">네이버 광고주센터에서 내려받은 <strong>.xlsx</strong> 또는 <strong>.csv</strong> 보고서를 상단 영역에 끌어다 놓으면 캠페인·광고그룹별 구문 제외 후보와 절감 기대액이 자동으로 정리됩니다.</p>
-      </div>
-      <div id="summaryDataWrap" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 card p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm font-semibold text-[#111113]">절감 기대 비용 상위 10개 광고그룹</h3>
-            <span class="text-[11px] text-[#6e6e73]">행 클릭 시 해당 그룹 구문 제외 목록 이동</span>
+      <!-- Focused Hero Dropzone (shown ONLY when empty) -->
+      <div id="emptySummaryState">
+        <div id="dropzone" class="card max-w-2xl mx-auto my-8 sm:my-14 p-8 sm:p-12 text-center border-2 border-dashed border-[#d1d6db] hover:border-[#3182f6] transition-all cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-[#e8f3ff] text-[#3182f6] flex items-center justify-center mx-auto mb-5">
+            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
           </div>
-          <div class="relative h-72 w-full">
-            <canvas id="savingsChart"></canvas>
+          <h2 class="text-lg sm:text-xl font-bold text-[#191f28] tracking-[-0.02em]">네이버 검색어 보고서를 올려주세요</h2>
+          <p class="text-[13px] text-[#4e5968] mt-2 max-w-md mx-auto leading-relaxed">
+            광고주센터에서 받은 <strong>.xlsx</strong> 또는 <strong>.csv</strong> 파일을 끌어다 놓으면<br class="hidden sm:inline" />
+            캠페인·그룹별 <strong>구문·일치 제외 후보</strong>와 절감 기대액을 자동으로 정리합니다.
+          </p>
+          <div class="flex items-center justify-center gap-2.5 mt-6">
+            <label for="fileInput" class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-[13px] rounded-xl cursor-pointer shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              보고서 파일 선택
+            </label>
+            <button type="button" onclick="document.getElementById('loadDemoBtn').click()" class="btn-secondary px-4 py-2.5 text-[13px] rounded-xl cursor-pointer">샘플로 둘러보기</button>
           </div>
-        </div>
-        <div class="card p-6 flex flex-col">
-          <h3 class="text-sm font-semibold text-[#111113] mb-0.5">유형별 매칭 비용 비중</h3>
-          <p class="text-[11px] text-[#6e6e73] mb-3">현재 후보 단순 합산 기준</p>
-          <div class="relative h-64 w-full flex-1">
-            <canvas id="categoryChart"></canvas>
+          <div class="flex items-center justify-center gap-3 sm:gap-5 mt-7 pt-5 border-t border-[#e5e8eb] text-[11px] text-[#8b95a1] flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#0a7d4f]"></span>100% 브라우저 로컬 처리</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#3182f6]"></span>전환 충돌 전수 검증</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#6366f1]"></span>구문·일치 통합 엑셀 출력</span>
           </div>
         </div>
       </div>
 
-      <div class="card overflow-hidden">
-        <div class="px-6 py-4 border-b border-black/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 class="text-sm font-semibold text-[#111113]">캠페인 · 광고그룹별 집계</h3>
-          <input id="summarySearch" type="text" placeholder="캠페인 또는 광고그룹 검색" class="w-full sm:w-64 px-3.5 py-2 text-xs bg-black/[0.04] border border-transparent rounded-full focus:bg-white focus:border-[#0071e3] focus:outline-none transition" />
+      <!-- Loaded Overview Data -->
+      <div id="summaryDataWrap" class="hidden space-y-5">
+        <!-- Precision KPI Strip (Only on Overview Tab!) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="card p-5 flex flex-col justify-between">
+            <p class="text-xs font-medium text-[#4e5968]">분석 대상 총비용</p>
+            <p id="kpiTotalCost" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#191f28] mt-1.5 tabular">-</p>
+            <p id="kpiGroupCount" class="text-[11px] text-[#8b95a1] mt-2">-</p>
+          </div>
+          <div class="card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-[#4e5968]">비구매전환 비용</p>
+              <span id="kpiNoncShare" class="text-xs font-bold text-[#d92d20] tabular">-</span>
+            </div>
+            <p id="kpiNoncCost" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#191f28] mt-1.5 tabular">-</p>
+            <div class="w-full h-1.5 bg-[#f2f4f6] rounded-full mt-3 overflow-hidden">
+              <div id="kpiNoncBar" class="h-full bg-[#f04438] rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-[#0a7d4f]">구문 제외 절감 기대액</p>
+              <span id="kpiSaveShare" class="text-xs font-bold text-[#0a7d4f] tabular">-</span>
+            </div>
+            <p id="kpiSaveCost" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#0a7d4f] mt-1.5 tabular">-</p>
+            <div class="w-full h-1.5 bg-[#e7f7ef] rounded-full mt-3 overflow-hidden">
+              <div id="kpiSaveBar" class="h-full bg-[#12b76a] rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="card p-5 flex flex-col justify-between">
+            <p class="text-xs font-medium text-[#4e5968]">같은 그룹 전환 충돌</p>
+            <p id="kpiCollision" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#191f28] mt-1.5 tabular">0건</p>
+            <p class="text-[11px] text-[#8b95a1] mt-2">CONTAINS 부분 문자열 전수 검증</p>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-[#191f28]">절감 기대 비용 상위 10개 광고그룹</h3>
+              <span class="text-[11px] text-[#8b95a1]">행 클릭 시 해당 그룹 제외 목록 이동</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="savingsChart"></canvas>
+            </div>
+          </div>
+          <div class="card p-5 flex flex-col">
+            <h3 class="text-sm font-bold text-[#191f28] mb-0.5">유형별 매칭 비용 비중</h3>
+            <p class="text-[11px] text-[#8b95a1] mb-3">현재 후보 단순 합산 기준</p>
+            <div class="relative h-60 w-full flex-1">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
         </div>
-        <div class="overflow-x-auto thin-scroll">
-          <table class="min-w-full text-[13px]">
-            <thead class="text-[#6e6e73] text-[11px] border-b border-black/[0.06] bg-black/[0.015]">
-              <tr>
-                <th class="px-5 py-3 text-left font-medium">캠페인</th>
-                <th class="px-4 py-3 text-left font-medium">광고그룹</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="totCost">총비용 ↕</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="noncCost">비전환 비용 ↕</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="candCnt">후보 수 ↕</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="caughtCnt">포착 건수 ↕</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="saveCost">절감 기대액 ↓</th>
-                <th class="sort-th px-4 py-3 text-right font-medium cursor-pointer hover:text-[#111113] select-none" data-sort="saveRate">절감률 ↕</th>
-                <th class="px-3 py-3 text-center font-medium">복사</th>
-                <th class="px-3 py-3 text-center font-medium">완료</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTbody" class="divide-y divide-black/[0.04]"></tbody>
-          </table>
+
+        <div class="card overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#e5e8eb] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="text-sm font-bold text-[#191f28]">캠페인 · 광고그룹별 집계</h3>
+            <input id="summarySearch" type="text" placeholder="캠페인 또는 광고그룹 검색" class="input-clean w-full sm:w-64 px-3.5 py-1.5 text-xs" />
+          </div>
+          <div class="overflow-x-auto thin-scroll">
+            <table class="min-w-full text-[13px]">
+              <thead class="text-[#4e5968] text-[11px] border-b border-[#e5e8eb] bg-[#f9fafb]">
+                <tr>
+                  <th class="px-5 py-3 text-left font-semibold">캠페인</th>
+                  <th class="px-4 py-3 text-left font-semibold">광고그룹</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="totCost">총비용 ↕</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="noncCost">비전환 비용 ↕</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="candCnt">후보 수 ↕</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="caughtCnt">포착 건수 ↕</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="saveCost">절감 기대액 ↓</th>
+                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="saveRate">절감률 ↕</th>
+                  <th class="px-3 py-3 text-center font-semibold">복사</th>
+                  <th class="px-3 py-3 text-center font-semibold">완료</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTbody" class="divide-y divide-[#f2f4f6]"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
       </div>
     </section>
 
-    <!-- TAB 2: CANDIDATES -->
-    <section id="tab-candidates" class="hidden space-y-5">
-      <!-- Control & Live Cost Telemetry Card -->
-      <div class="card p-5 sm:p-6 space-y-5">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div>
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">광고그룹 필터</label>
-            <select id="groupSelect" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]"></select>
+    <!-- TAB 2: PHRASE CANDIDATES -->
+    <section id="tab-candidates" class="hidden space-y-4">
+      <!-- Compact Single-Card Toolbar -->
+      <div class="card p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-5">
+            <select id="groupSelect" class="input-clean w-full px-3 py-2 text-[13px]"></select>
           </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">유형 필터</label>
-            <select id="catFilter" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]">
+          <div class="md:col-span-3">
+            <select id="catFilter" class="input-clean w-full px-3 py-2 text-[13px]">
               <option value="ALL">전체 유형</option>
               <option value="파일 자동 추출">파일 자동 추출</option>
               <option value="정보성/비구매">정보성/비구매</option>
@@ -276,201 +356,182 @@
               <option value="사용자 추가">사용자 추가</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">검색</label>
-            <input id="candSearch" type="text" placeholder="제외 단어 또는 예시 검색어" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]" />
+          <div class="md:col-span-4">
+            <input id="candSearch" type="text" placeholder="제외 단어 또는 예시 검색어 검색" class="input-clean w-full px-3 py-2 text-[13px]" />
           </div>
         </div>
 
-        <!-- Luminous Soft-Sapphire Telemetry Cost Summary Dock -->
-        <div class="telemetry-dock rounded-2xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-8">
-            <div>
-              <p class="text-[11px] font-medium text-slate-500">선택된 구문 단어</p>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="selectedCount" class="text-xl font-bold text-slate-900 tabular">0개</span>
-                <span id="limitWarning" class="text-[11px] text-slate-400">한도 70</span>
-              </div>
-            </div>
-            <div>
-              <p class="text-[11px] font-medium text-slate-500">선택 매칭 총비용 (단순 합산)</p>
-              <p id="selectedGrossCost" class="text-xl font-bold text-blue-600 mt-0.5 tabular">0원</p>
-            </div>
-            <div id="selectedNetCostWrap">
-              <p class="text-[11px] font-medium text-emerald-700/80">중복 제거 실절감액</p>
-              <p id="selectedNetCost" class="text-xl font-bold text-emerald-600 mt-0.5 tabular">0원</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="copyNewlineBtn" class="px-4 py-2 text-xs font-semibold rounded-full bg-white text-slate-800 border border-slate-200/80 hover:border-blue-300 hover:text-blue-600 cursor-pointer transition shadow-sm">줄바꿈 복사</button>
-            <button id="copyCommaBtn" class="px-3.5 py-2 text-xs font-medium rounded-full bg-white/70 text-slate-600 border border-slate-200/70 hover:bg-white cursor-pointer transition">쉼표 복사</button>
-            <button id="copyAndNextBtn" class="px-4 py-2 text-xs font-semibold rounded-full brand-grad text-white hover:opacity-95 cursor-pointer transition shadow-sm shadow-blue-500/20">복사 + 다음 그룹</button>
-            <button id="exportExcelTabBtn" class="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-full bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer transition shadow-sm shadow-emerald-600/20">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-              엑셀 일괄 다운
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Selection & View Mode Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] font-medium text-[#6e6e73] mr-1">빠른 선택:</span>
-            <button id="selectSafeOnlyBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-emerald-600/10 text-[#059669] hover:bg-emerald-600/20 cursor-pointer transition">전그룹 안전만</button>
-            <button id="selectHighCostBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-[#0071e3]/10 text-[#0071e3] hover:bg-[#0071e3]/20 cursor-pointer transition">매칭 1만원 이상만</button>
-            <button id="toggleAllBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-black/[0.05] text-[#111113] hover:bg-black/[0.09] cursor-pointer transition">전체 선택/해제</button>
-            <span id="dedupeInfoBadge" class="hidden px-2.5 py-1 text-[11px] font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70"></span>
+            <button id="selectSafeOnlyBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e7f7ef] text-[#0a7d4f] hover:bg-emerald-100 cursor-pointer transition">전그룹 안전만</button>
+            <button id="selectHighCostBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e8f3ff] text-[#1b64da] hover:bg-blue-100 cursor-pointer transition">1만원 이상만</button>
+            <button id="toggleAllBtn" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition">전체 선택/해제</button>
+            <button id="togglePhraseToolsBtn" type="button" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg border border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] cursor-pointer transition">미리보기 · 충돌검증 ▾</button>
+            <span id="dedupeInfoBadge" class="hidden px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-50 text-indigo-700"></span>
           </div>
+
           <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <button id="expandAllCampsBtn" class="px-3 py-1 text-[11px] font-medium rounded-full bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-200 cursor-pointer transition">모두 펼치기</button>
-            <div class="inline-flex p-0.5 rounded-full bg-slate-200/70">
-              <button id="viewGroupedBtn" class="view-pill active px-3.5 py-1 text-[11px] font-medium rounded-full cursor-pointer transition">캠페인별 모아보기</button>
-              <button id="viewTableBtn" class="view-pill px-3.5 py-1 text-[11px] font-medium rounded-full text-slate-500 cursor-pointer transition">표 보기</button>
+            <span id="doneProgressText" class="text-[11px] text-[#8b95a1] tabular hidden xl:inline">작업 완료 0 / 0개 그룹</span>
+            <button id="expandAllCampsBtn" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer">모두 펼치기</button>
+            <div class="inline-flex p-0.5 rounded-lg bg-[#f2f4f6]">
+              <button id="viewGroupedBtn" class="view-pill active px-3 py-1 text-[11.5px] rounded-md cursor-pointer transition">캠페인별</button>
+              <button id="viewTableBtn" class="view-pill px-3 py-1 text-[11.5px] rounded-md text-[#4e5968] cursor-pointer transition">표 보기</button>
             </div>
           </div>
         </div>
 
-        <!-- Copy Preview & Live Collision Tester -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-black/[0.06]">
+        <!-- Collapsible Copy Preview & Collision Tester -->
+        <div id="phraseToolsDrawer" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-[#e5e8eb]">
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="copyPreviewBox" class="text-[11px] font-medium text-[#6e6e73]">광고주센터 붙여넣기 미리보기 (한 줄 1개 · 직접 수정 가능)</label>
-              <span id="doneProgressText" class="text-[11px] text-[#6e6e73] tabular">작업 완료 0 / 0개 그룹</span>
-            </div>
-            <textarea id="copyPreviewBox" rows="3" class="w-full px-3.5 py-2 text-xs font-mono border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3] thin-scroll" placeholder="선택한 구문 제외 키워드가 한 줄에 하나씩 표시됩니다."></textarea>
+            <label for="copyPreviewBox" class="block text-[11px] font-semibold text-[#4e5968] mb-1.5">광고주센터 붙여넣기 미리보기 (한 줄 1개 · 직접 수정 가능)</label>
+            <textarea id="copyPreviewBox" rows="3" class="input-clean w-full px-3 py-2 text-xs font-mono thin-scroll" placeholder="선택한 구문 제외 키워드가 한 줄에 하나씩 표시됩니다."></textarea>
           </div>
-          <div class="flex flex-col justify-between">
-            <div>
-              <label for="collisionTestInput" class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">실시간 충돌 검증기 (단어 입력 → 전환 키워드 성과 즉시 조회)</label>
-              <div class="flex items-center gap-2">
-                <input id="collisionTestInput" type="text" placeholder="확인할 단어 입력 (예: 현관, 열쇠, 가마찌)" class="flex-1 px-3.5 py-2 text-xs border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]" />
-                <button id="collisionDetailBtn" class="hidden px-3.5 py-2 text-xs font-medium rounded-xl brand-grad text-white hover:opacity-95 shadow-sm shadow-blue-500/15 cursor-pointer whitespace-nowrap transition">성과 패널 열기</button>
-              </div>
-              <p id="collisionTestResult" class="text-[11px] text-[#6e6e73] mt-2">각 후보의 <span class="font-semibold text-amber-700">타그룹 N건 ↗</span> 배지를 클릭하면 충돌한 전환 키워드의 클릭·비용·전환·매출·ROAS를 바로 확인할 수 있습니다.</p>
+          <div>
+            <label for="collisionTestInput" class="block text-[11px] font-semibold text-[#4e5968] mb-1.5">실시간 충돌 검증기 (단어 입력 → 전환 키워드 성과 즉시 조회)</label>
+            <div class="flex items-center gap-2">
+              <input id="collisionTestInput" type="text" placeholder="확인할 단어 입력 (예: 현관, 열쇠)" class="input-clean flex-1 px-3 py-2 text-xs" />
+              <button id="collisionDetailBtn" class="hidden btn-primary px-3 py-2 text-xs rounded-lg cursor-pointer whitespace-nowrap">성과 패널</button>
             </div>
+            <p id="collisionTestResult" class="text-[11px] text-[#8b95a1] mt-2">후보의 <span class="font-semibold text-[#b45309]">타그룹 N건 ↗</span> 배지를 클릭하면 충돌 전환 키워드의 성과를 확인할 수 있습니다.</p>
           </div>
         </div>
       </div>
 
       <!-- Campaign -> AdGroup Hierarchical View -->
-      <div id="candGroupedWrap" class="space-y-5"></div>
+      <div id="candGroupedWrap" class="space-y-3"></div>
 
       <!-- Flat Table View -->
       <div id="candTableWrap" class="hidden card overflow-hidden">
         <div class="overflow-x-auto thin-scroll">
           <table class="min-w-full text-[13px]">
-            <thead class="text-[#6e6e73] text-[11px] border-b border-black/[0.06] bg-black/[0.015]">
+            <thead class="text-[#4e5968] text-[11px] border-b border-[#e5e8eb] bg-[#f9fafb]">
               <tr>
                 <th class="px-3 py-3 text-center w-10">선택</th>
-                <th class="px-3 py-3 text-left font-medium">캠페인 / 광고그룹</th>
-                <th class="px-3 py-3 text-left font-medium">구문 제외 단어</th>
-                <th class="px-3 py-3 text-center font-medium">유형</th>
-                <th class="px-3 py-3 text-center font-medium">충돌 검증 (클릭 상세)</th>
-                <th class="px-3 py-3 text-right font-medium">매칭 건수</th>
-                <th class="px-3 py-3 text-right font-medium">매칭 비용</th>
-                <th class="px-3 py-3 text-left font-medium">대표 검색어 예시</th>
+                <th class="px-3 py-3 text-left font-semibold">캠페인 / 광고그룹</th>
+                <th class="px-3 py-3 text-left font-semibold">구문 제외 단어</th>
+                <th class="px-3 py-3 text-center font-semibold">유형</th>
+                <th class="px-3 py-3 text-center font-semibold">충돌 검증</th>
+                <th class="px-3 py-3 text-right font-semibold">매칭 건수</th>
+                <th class="px-3 py-3 text-right font-semibold">매칭 비용</th>
+                <th class="px-3 py-3 text-left font-semibold">대표 검색어 예시</th>
               </tr>
             </thead>
-            <tbody id="candTbody" class="divide-y divide-black/[0.04]"></tbody>
+            <tbody id="candTbody" class="divide-y divide-[#f2f4f6]"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Sticky Floating Bottom Action Bar (Phrase) -->
+      <div class="floating-dock px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-5 sm:gap-7 flex-wrap">
+          <div>
+            <p class="text-[10.5px] font-medium text-[#8b95a1]">선택 구문 단어</p>
+            <div class="flex items-baseline gap-1.5">
+              <span id="selectedCount" class="text-[17px] font-bold text-[#191f28] tabular">0개</span>
+              <span id="limitWarning" class="text-[11px] text-[#8b95a1]">한도 70</span>
+            </div>
+          </div>
+          <div class="h-7 w-px bg-[#e5e8eb] hidden sm:block"></div>
+          <div>
+            <p class="text-[10.5px] font-medium text-[#8b95a1]">단순 합산 비용</p>
+            <p id="selectedGrossCost" class="text-[17px] font-bold text-[#3182f6] tabular">0원</p>
+          </div>
+          <div id="selectedNetCostWrap">
+            <p class="text-[10.5px] font-medium text-[#0a7d4f]">중복제거 실절감액</p>
+            <p id="selectedNetCost" class="text-[17px] font-bold text-[#0a7d4f] tabular">0원</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="copyNewlineBtn" class="btn-secondary px-3.5 py-2 text-xs rounded-lg cursor-pointer">줄바꿈 복사</button>
+          <button id="copyCommaBtn" class="btn-secondary px-3 py-2 text-xs rounded-lg cursor-pointer">쉼표 복사</button>
+          <button id="copyAndNextBtn" class="btn-primary px-4 py-2 text-xs rounded-lg cursor-pointer">복사 + 다음 그룹</button>
+          <button id="exportExcelTabBtn" class="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#0a7d4f] text-white hover:bg-emerald-800 cursor-pointer transition">엑셀 일괄 다운</button>
         </div>
       </div>
     </section>
 
-
     <!-- TAB 2.5: EXACT MATCH NEGATIVES -->
-    <section id="tab-exact" class="hidden space-y-5">
-      <div class="card p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-semibold text-slate-900">일치 제외 추천 (구문 제외 불가 · 단독 고비용 비전환)</h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">브랜드·핵심어가 포함되어 구문 제외가 어렵거나, 구문 사전에 잡히지 않는 고비용 비전환 검색어를 <strong>일치 제외</strong> 후보로 선별합니다.</p>
+    <section id="tab-exact" class="hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          <div class="lg:col-span-4">
+            <select id="exactGroupSelect" class="input-clean w-full px-3 py-2 text-[13px]"></select>
           </div>
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer shrink-0 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-full">
-            <input id="exactUncoveredOnly" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#2563eb] cursor-pointer" />
-            <span>구문 제외 미커버만 보기</span>
-          </label>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="lg:col-span-2">
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">광고그룹 필터</label>
-            <select id="exactGroupSelect" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">추천 사유</label>
-            <select id="exactReasonFilter" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]">
-              <option value="ALL">전체 사유</option>
+            <select id="exactReasonFilter" class="input-clean w-full px-3 py-2 text-[13px]">
+              <option value="ALL">전체 추천 사유</option>
               <option value="구문 불가(핵심어)">구문 불가(핵심어)</option>
               <option value="다회 클릭 무전환">다회 클릭 무전환</option>
               <option value="단독 고비용 비전환">단독 고비용 비전환</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">최소 비용(원)</label>
-              <input id="exactMinCost" type="number" value="3000" step="1000" min="0" class="w-full px-3 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3] text-right tabular" />
+          <div class="lg:col-span-3 grid grid-cols-2 gap-2">
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] text-[#8b95a1]">비용≥</span>
+              <input id="exactMinCost" type="number" value="3000" step="1000" min="0" class="input-clean w-full pl-11 pr-2.5 py-2 text-[13px] text-right tabular" />
             </div>
-            <div>
-              <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">최소 클릭</label>
-              <input id="exactMinClk" type="number" value="2" step="1" min="1" class="w-full px-3 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3] text-right tabular" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">검색</label>
-            <input id="exactSearch" type="text" placeholder="검색어 또는 캠페인" class="w-full px-3.5 py-2 text-[13px] border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3]" />
-          </div>
-        </div>
-
-        <!-- Luminous Telemetry Dock -->
-        <div class="telemetry-dock rounded-2xl p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-8">
-            <div>
-              <p class="text-[11px] font-medium text-slate-500">선택된 일치 제외어</p>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="exactSelectedCount" class="text-xl font-bold text-slate-900 tabular">0개</span>
-                <span id="exactLimitHint" class="text-[11px] text-slate-400">그룹당 구문+일치 70한도</span>
-              </div>
-            </div>
-            <div>
-              <p class="text-[11px] font-medium text-slate-500">일치 제외 추가 절감액</p>
-              <p id="exactSelectedCost" class="text-xl font-bold text-blue-600 mt-0.5 tabular">0원</p>
-            </div>
-            <div>
-              <p class="text-[11px] font-medium text-emerald-700/80">구문+일치 합산 실절감액</p>
-              <p id="exactCombinedSave" class="text-xl font-bold text-emerald-600 mt-0.5 tabular">0원</p>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] text-[#8b95a1]">클릭≥</span>
+              <input id="exactMinClk" type="number" value="2" step="1" min="1" class="input-clean w-full pl-11 pr-2.5 py-2 text-[13px] text-right tabular" />
             </div>
           </div>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="exactCopyNewlineBtn" class="px-4 py-2 text-xs font-semibold rounded-full bg-white text-slate-800 border border-slate-200/80 hover:border-blue-300 hover:text-blue-600 cursor-pointer transition shadow-sm">줄바꿈 복사</button>
-            <button id="exactCopyCommaBtn" class="px-3.5 py-2 text-xs font-medium rounded-full bg-white/70 text-slate-600 border border-slate-200/70 hover:bg-white cursor-pointer transition">쉼표 복사</button>
-            <button id="exactExportExcelBtn" class="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-full bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer transition shadow-sm shadow-emerald-600/20">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-              구문+일치 엑셀 다운
-            </button>
+          <div class="lg:col-span-3">
+            <input id="exactSearch" type="text" placeholder="검색어 또는 캠페인 검색" class="input-clean w-full px-3 py-2 text-[13px]" />
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] font-medium text-[#6e6e73] mr-1">빠른 선택:</span>
-            <button id="exactSelectSafeBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-emerald-600/10 text-[#059669] hover:bg-emerald-600/20 cursor-pointer transition">전그룹 안전만</button>
-            <button id="exactSelectHighBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-[#0071e3]/10 text-[#0071e3] hover:bg-[#0071e3]/20 cursor-pointer transition">5천원 이상만</button>
-            <button id="exactToggleAllBtn" class="px-3 py-1.5 text-[11px] font-medium rounded-full bg-black/[0.05] text-[#111113] hover:bg-black/[0.09] cursor-pointer transition">전체 선택/해제</button>
+            <button id="exactSelectSafeBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e7f7ef] text-[#0a7d4f] hover:bg-emerald-100 cursor-pointer transition">전그룹 안전만</button>
+            <button id="exactSelectHighBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e8f3ff] text-[#1b64da] hover:bg-blue-100 cursor-pointer transition">5천원 이상만</button>
+            <button id="exactToggleAllBtn" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition">전체 선택/해제</button>
+            <button id="toggleExactPreviewBtn" type="button" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg border border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] cursor-pointer transition">복사 미리보기 ▾</button>
           </div>
-          <button id="exactExpandAllBtn" class="px-3 py-1 text-[11px] font-medium rounded-full bg-white border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-200 cursor-pointer transition self-start sm:self-auto">모두 펼치기</button>
+
+          <div class="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#4e5968] cursor-pointer">
+              <input id="exactUncoveredOnly" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#3182f6] cursor-pointer" />
+              <span>구문 미커버만</span>
+            </label>
+            <button id="exactExpandAllBtn" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer">모두 펼치기</button>
+          </div>
         </div>
 
-        <div class="pt-3 border-t border-black/[0.06]">
-          <label for="exactCopyPreviewBox" class="block text-[11px] font-medium text-[#6e6e73] mb-1.5">광고주센터 [일치 제외] 붙여넣기 미리보기 (한 줄 1개 · 직접 수정 가능)</label>
-          <textarea id="exactCopyPreviewBox" rows="3" class="w-full px-3.5 py-2 text-xs font-mono border border-black/10 rounded-xl bg-[#f5f5f7] focus:bg-white focus:outline-none focus:border-[#0071e3] thin-scroll" placeholder="선택한 일치 제외 키워드가 한 줄에 하나씩 표시됩니다."></textarea>
+        <div id="exactPreviewDrawer" class="hidden pt-3 border-t border-[#e5e8eb]">
+          <label for="exactCopyPreviewBox" class="block text-[11px] font-semibold text-[#4e5968] mb-1.5">광고주센터 [일치 제외] 붙여넣기 미리보기 (한 줄 1개 · 직접 수정 가능)</label>
+          <textarea id="exactCopyPreviewBox" rows="3" class="input-clean w-full px-3 py-2 text-xs font-mono thin-scroll" placeholder="선택한 일치 제외 키워드가 한 줄에 하나씩 표시됩니다."></textarea>
         </div>
       </div>
 
       <!-- Campaign -> AdGroup Exact Candidates Accordion -->
-      <div id="exactGroupedWrap" class="space-y-4"></div>
+      <div id="exactGroupedWrap" class="space-y-3"></div>
+
+      <!-- Sticky Floating Bottom Action Bar (Exact) -->
+      <div class="floating-dock px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-5 sm:gap-7 flex-wrap">
+          <div>
+            <p class="text-[10.5px] font-medium text-[#8b95a1]">선택 일치 제외어</p>
+            <div class="flex items-baseline gap-1.5">
+              <span id="exactSelectedCount" class="text-[17px] font-bold text-[#191f28] tabular">0개</span>
+              <span id="exactLimitHint" class="text-[11px] text-[#8b95a1]">구문+일치 70한도</span>
+            </div>
+          </div>
+          <div class="h-7 w-px bg-[#e5e8eb] hidden sm:block"></div>
+          <div>
+            <p class="text-[10.5px] font-medium text-[#8b95a1]">일치 추가 절감액</p>
+            <p id="exactSelectedCost" class="text-[17px] font-bold text-[#3182f6] tabular">0원</p>
+          </div>
+          <div>
+            <p class="text-[10.5px] font-medium text-[#0a7d4f]">구문+일치 합산 실절감</p>
+            <p id="exactCombinedSave" class="text-[17px] font-bold text-[#0a7d4f] tabular">0원</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="exactCopyNewlineBtn" class="btn-secondary px-3.5 py-2 text-xs rounded-lg cursor-pointer">줄바꿈 복사</button>
+          <button id="exactCopyCommaBtn" class="btn-secondary px-3 py-2 text-xs rounded-lg cursor-pointer">쉼표 복사</button>
+          <button id="exactExportExcelBtn" class="inline-flex items-center gap-1 px-4 py-2 text-xs font-semibold rounded-lg bg-[#0a7d4f] text-white hover:bg-emerald-800 cursor-pointer transition">구문+일치 엑셀 다운</button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: 1-CLICK HIGH CPC -->
@@ -1334,6 +1395,10 @@
         document.getElementById("kpiSaveShare").textContent = "비전환 대비 0.0%";
         document.getElementById("kpiSaveBar").style.width = "0%";
         document.getElementById("kpiCollision").textContent = "-";
+        const bp = document.getElementById("tabBadgePhrase");
+        const be = document.getElementById("tabBadgeExact");
+        if (bp) bp.classList.add("hidden");
+        if (be) be.classList.add("hidden");
         return;
       }
 
@@ -1352,6 +1417,10 @@
       document.getElementById("kpiSaveShare").textContent = `비전환 대비 ${fmtPct(saveRate)}`;
       document.getElementById("kpiSaveBar").style.width = `${Math.min(100, Math.round(saveRate * 100))}%`;
       document.getElementById("kpiCollision").textContent = "0건";
+      const bp = document.getElementById("tabBadgePhrase");
+      const be = document.getElementById("tabBadgeExact");
+      if (bp) { bp.textContent = fmtNum(state.cands.length); bp.classList.toggle("hidden", !state.cands.length); }
+      if (be) { be.textContent = fmtNum(state.exactCands.length); be.classList.toggle("hidden", !state.exactCands.length); }
     }
 
     function renderCharts() {
@@ -2755,11 +2824,55 @@
       showToast("데이터를 초기화했습니다.");
     });
 
+    document.getElementById("togglePhraseToolsBtn")?.addEventListener("click", e => {
+      const box = document.getElementById("phraseToolsDrawer");
+      const open = box.classList.toggle("hidden") === false;
+      e.currentTarget.textContent = open ? "미리보기 · 충돌검증 ▴" : "미리보기 · 충돌검증 ▾";
+    });
+    document.getElementById("toggleExactPreviewBtn")?.addEventListener("click", e => {
+      const box = document.getElementById("exactPreviewDrawer");
+      const open = box.classList.toggle("hidden") === false;
+      e.currentTarget.textContent = open ? "복사 미리보기 ▴" : "복사 미리보기 ▾";
+    });
+
+    // 1-click row selection for both Phrase and Exact tables
+    ["candGroupedWrap", "candTableWrap", "exactGroupedWrap"].forEach(wid => {
+      document.getElementById(wid)?.addEventListener("click", e => {
+        if (e.target.closest("input, button, a, select, textarea, label")) return;
+        const tr = e.target.closest("tbody tr");
+        if (!tr) return;
+        const cb = tr.querySelector("input[type='checkbox']");
+        if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
+    });
+
     const dz = document.getElementById("dropzone"), fi = document.getElementById("fileInput");
+    const overlay = document.getElementById("globalDropOverlay");
+    let dragDepth = 0;
     fi.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); fi.value = ""; });
-    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dropzone-active"); }));
-    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dropzone-active"); }));
-    dz.addEventListener("drop", e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    if (dz) {
+      dz.addEventListener("click", e => { if (!e.target.closest("button, label, input")) fi.click(); });
+      ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dropzone-active"); }));
+      ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dropzone-active"); }));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dropzone-active"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    }
+    window.addEventListener("dragenter", e => {
+      if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) {
+        dragDepth++;
+        overlay?.classList.remove("hidden");
+      }
+    });
+    window.addEventListener("dragover", e => { e.preventDefault(); });
+    window.addEventListener("dragleave", () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) overlay?.classList.add("hidden");
+    });
+    window.addEventListener("drop", e => {
+      e.preventDefault();
+      dragDepth = 0;
+      overlay?.classList.add("hidden");
+      if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]);
+    });
 
     renderAll();
   </script>
