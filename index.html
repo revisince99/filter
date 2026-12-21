@@ -219,6 +219,11 @@
         <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="dictionary">
           <span>제외 사전 & 보호 설정</span>
         </button>
+        <span class="h-4 w-px bg-[#e5e8eb] mx-1 shrink-0"></span>
+        <button class="seg-btn px-3.5 py-1.5 text-[13px] whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5" data-tab="powerlink">
+          <span>파워링크 최적화</span>
+          <span id="tabBadgePowerlink" class="hidden px-1.5 py-0.2 rounded-md text-[10.5px] font-bold bg-violet-100 text-violet-700 tabular">0</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -766,6 +771,155 @@
       </div>
 
     </section>
+
+    <!-- TAB 5: POWERLINK OPTIMIZATION (BID UP/DOWN/OFF & EXPANDED SEARCH TERMS) -->
+    <section id="tab-powerlink" class="hidden space-y-4">
+      <div id="plEmptyState" class="card p-10 text-center space-y-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+        </div>
+        <h3 class="text-base font-bold text-[#191f28]">파워링크 데이터가 포함된 검색어 보고서를 올려주세요</h3>
+        <p class="text-xs sm:text-[13px] text-[#4e5968] max-w-lg mx-auto">캠페인유형에 <strong>파워링크</strong>가 포함된 보고서를 업로드하면 목표 수익률(ROAS) 기준으로 <strong>입찰가 하향·OFF / 상향</strong> 키워드와 <strong>확장검색어 추가·제외</strong> 대상을 자동 분류합니다.</p>
+      </div>
+
+      <div id="plDataWrap" class="hidden space-y-4">
+        <!-- Powerlink KPI Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-[#4e5968]">파워링크 총비용 · ROAS</p>
+              <span id="plKpiRoas" class="text-xs font-bold text-[#3182f6] tabular">-</span>
+            </div>
+            <p id="plKpiCost" class="text-xl font-bold text-[#191f28] mt-1 tabular">-</p>
+            <p id="plKpiRev" class="text-[11px] text-[#8b95a1] mt-1 tabular">매출 - · 전환 -건</p>
+          </div>
+          <div class="card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-[#d92d20]">입찰가 하향 · OFF 추천</p>
+              <span id="plKpiDownCnt" class="text-xs font-bold text-[#d92d20] tabular">0건</span>
+            </div>
+            <p id="plKpiDownCost" class="text-xl font-bold text-[#d92d20] mt-1 tabular">0원</p>
+            <p class="text-[11px] text-[#8b95a1] mt-1">일치 키워드 중 무전환·저효율</p>
+          </div>
+          <div class="card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-[#0a7d4f]">입찰가 상향 추천</p>
+              <span id="plKpiUpCnt" class="text-xs font-bold text-[#0a7d4f] tabular">0건</span>
+            </div>
+            <p id="plKpiUpRev" class="text-xl font-bold text-[#0a7d4f] mt-1 tabular">0원</p>
+            <p class="text-[11px] text-[#8b95a1] mt-1">목표 ROAS 120% 이상 고효율 일치어</p>
+          </div>
+          <div class="card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-violet-700">확장검색어 액션</p>
+              <span id="plKpiExtSummary" class="text-xs font-bold text-violet-700 tabular">추가 0 · 제외 0</span>
+            </div>
+            <p id="plKpiExtSave" class="text-xl font-bold text-violet-700 mt-1 tabular">0원</p>
+            <p class="text-[11px] text-[#8b95a1] mt-1">확장 제외 시 절감 기대 비용</p>
+          </div>
+        </section>
+
+        <!-- Target ROAS & Filter Control Card -->
+        <div class="card p-4 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#e5e8eb]">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <div class="inline-flex items-center gap-2 bg-[#e8f3ff] border border-[#3182f6]/25 rounded-xl px-3 py-1.5">
+                <label for="plTargetRoas" class="text-xs font-bold text-[#1b64da] whitespace-nowrap">목표 수익률(ROAS)</label>
+                <input id="plTargetRoas" type="number" value="300" step="10" min="50" class="w-20 px-2 py-1 text-sm font-bold text-right bg-white border border-[#3182f6]/30 rounded-lg text-[#191f28] tabular focus:outline-none focus:border-[#3182f6]" />
+                <span class="text-xs font-bold text-[#1b64da]">%</span>
+              </div>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" class="pl-roas-preset px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition" data-roas="200">200%</button>
+                <button type="button" class="pl-roas-preset px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition" data-roas="300">300%</button>
+                <button type="button" class="pl-roas-preset px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition" data-roas="400">400%</button>
+                <button type="button" class="pl-roas-preset px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition" data-roas="500">500%</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] text-[#8b95a1]">최소비용</span>
+                <input id="plMinCost" type="number" value="10000" step="5000" min="0" class="input-clean w-32 pl-14 pr-2.5 py-1.5 text-xs text-right tabular font-semibold" />
+              </div>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] text-[#8b95a1]">최소클릭</span>
+                <input id="plMinClk" type="number" value="3" step="1" min="1" class="input-clean w-24 pl-14 pr-2.5 py-1.5 text-xs text-right tabular font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Bucket Sub-Tabs -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#ffecee] text-[#d92d20]" data-bucket="bid_down">입찰가 하향 · OFF <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="bid_up">입찰가 상향 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_add">확장 → 키워드 추가 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_exclude">확장 → 제외 필터링 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ALL">전체 액션 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <select id="plGroupSelect" class="input-clean w-full px-3 py-2 text-[13px]"></select>
+            </div>
+            <div class="sm:col-span-4">
+              <input id="plSearch" type="text" placeholder="검색어 또는 캠페인/그룹 검색" class="input-clean w-full px-3 py-2 text-[13px]" />
+            </div>
+            <div class="sm:col-span-3 flex items-center justify-end gap-2 flex-wrap">
+              <select id="plSortSelect" class="input-clean px-2.5 py-2 text-xs font-medium cursor-pointer flex-1">
+                <option value="cost">총비용 높은 순</option>
+                <option value="rev">전환매출 높은 순</option>
+                <option value="roas_asc">ROAS 낮은 순</option>
+                <option value="roas_desc">ROAS 높은 순</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="plToggleAllBtn" type="button" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition">현재 탭 전체 선택/해제</button>
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold rounded-lg border border-[#3182f6]/30 bg-[#e8f3ff]/60 text-[#1b64da] cursor-pointer hover:bg-[#e8f3ff] transition select-none">
+                <input id="plSelectedOnly" type="checkbox" class="w-3.5 h-3.5 rounded accent-[#3182f6] cursor-pointer" />
+                <span>선택한 항목만 보기</span>
+              </label>
+            </div>
+            <button id="plExpandAllBtn" type="button" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer self-start sm:self-auto">모두 펼치기</button>
+          </div>
+        </div>
+
+        <!-- Powerlink Campaign -> AdGroup Accordion -->
+        <div id="plGroupedWrap" class="space-y-3"></div>
+
+        <!-- Sticky Floating Bottom Action Bar (Powerlink) -->
+        <div class="floating-dock px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-4 sm:gap-6 flex-wrap text-xs">
+            <div>
+              <p class="text-[10.5px] font-medium text-[#8b95a1]">하향·OFF 선택</p>
+              <p id="plDockDown" class="text-[15px] font-bold text-[#d92d20] tabular">0개</p>
+            </div>
+            <div>
+              <p class="text-[10.5px] font-medium text-[#8b95a1]">상향 선택</p>
+              <p id="plDockUp" class="text-[15px] font-bold text-[#0a7d4f] tabular">0개</p>
+            </div>
+            <div>
+              <p class="text-[10.5px] font-medium text-[#8b95a1]">확장→추가 선택</p>
+              <p id="plDockExtAdd" class="text-[15px] font-bold text-[#3182f6] tabular">0개</p>
+            </div>
+            <div>
+              <p class="text-[10.5px] font-medium text-[#8b95a1]">확장→제외 선택</p>
+              <p id="plDockExtExcl" class="text-[15px] font-bold text-violet-700 tabular">0개</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="plCopyBtn" type="button" class="btn-secondary px-3.5 py-2 text-xs rounded-lg cursor-pointer">현재 탭 선택 복사</button>
+            <button id="plExportExcelBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-violet-600 text-white hover:bg-violet-700 cursor-pointer transition shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              파워링크 선택 엑셀 다운
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Slide-Over Collision Performance Inspector Drawer -->
@@ -873,6 +1027,15 @@
       exactExpandedCamps: {},
       exactSelectedGroupKey: "ALL",
       listSortMode: "save",
+      powerlinkRows: [],
+      plItems: [],
+      plTargetRoas: 300,
+      plMinCost: 10000,
+      plMinClk: 3,
+      plBucket: "bid_down",
+      plSelectedGroupKey: "ALL",
+      plSortMode: "cost",
+      plExpandedCamps: {},
       expandedCamps: {},
       selectedGroupKey: "ALL",
       candViewMode: "grouped",
@@ -1161,6 +1324,7 @@
 
           const h = headerInfo.headers;
           const iCampType = findCol(h, ["캠페인유형", "캠페인타입", "캠페인유형명", "광고유형"], ["캠페인유형", "광고유형"], []);
+          const iMatchType = findCol(h, ["검색유형", "매칭유형", "확장검색", "검색어유형"], ["검색유형", "매칭유형", "확장"], []);
           const iCamp = findCol(h, ["캠페인", "캠페인명", "캠페인이름"], ["캠페인"], ["유형", "타입", "type", "id", "번호", "상태", "목적"]);
           const iAg = findCol(h, ["광고그룹", "광고그룹명", "광고그룹이름", "그룹", "그룹명"], ["광고그룹", "그룹"], ["유형", "타입", "type", "id", "번호", "상태"]);
           const iKw = findCol(h, ["검색어", "연관검색어", "키워드", "검색키워드"], ["검색어", "키워드"], ["유형", "타입", "id", "상태", "제외", "매칭"]);
@@ -1179,52 +1343,69 @@
           }
 
           const parsed = [];
+          const plParsed = [];
           let filteredOutCount = 0;
           const filteredTypes = new Set();
           for (let r = headerInfo.headerIdx + 1; r < bestRows.length; r++) {
             const row = bestRows[r];
-            if (iCampType >= 0) {
-              const ctRaw = String(row[iCampType] || "").trim();
-              const ctLow = ctRaw.toLowerCase().replace(/\s+/g, "");
-              const isPowerlinkOrNonShop = hasShoppingType
-                ? (ctRaw !== "" && !ctLow.includes("쇼핑") && !ctLow.includes("shopping"))
-                : (ctLow.includes("파워링크") || ctLow.includes("powerlink") || ctLow.includes("웹사이트") || ctLow.includes("브랜드검색") || ctLow.includes("파워컨텐츠") || ctLow.includes("플레이스"));
-              if (isPowerlinkOrNonShop) {
-                filteredOutCount++;
-                if (ctRaw) filteredTypes.add(ctRaw);
-                continue;
-              }
-            }
             const kw = String(row[iKw] || "").trim();
             if (!kw || kw === "기타 키워드" || kw === "합계" || kw === "총합계") continue;
             const camp = iCamp >= 0 ? String(row[iCamp] || "").trim() : "전체";
             const ag = iAg >= 0 ? String(row[iAg] || "").trim() : "전체";
             if (!camp || camp === "합계" || camp === "총합계") continue;
-            parsed.push({
+            const rec = {
               camp,
               ag: ag || "전체",
               kw, kwNorm: kw.toLowerCase().replace(/\s+/g, ""),
+              matchType: iMatchType >= 0 ? String(row[iMatchType] || "").trim() : "일치",
               impr: iImpr >= 0 ? parseNum(row[iImpr]) : 0,
               clk: iClk >= 0 ? parseNum(row[iClk]) : 0,
               cost: iCost >= 0 ? parseNum(row[iCost]) : 0,
               conv: iConv >= 0 ? parseNum(row[iConv]) : 0,
               rev: iRev >= 0 ? parseNum(row[iRev]) : 0
-            });
+            };
+            if (iCampType >= 0) {
+              const ctRaw = String(row[iCampType] || "").trim();
+              const ctLow = ctRaw.toLowerCase().replace(/\s+/g, "");
+              if (ctLow.includes("파워링크") || ctLow.includes("powerlink") || ctLow.includes("웹사이트")) {
+                plParsed.push(rec);
+                filteredOutCount++;
+                if (ctRaw) filteredTypes.add(ctRaw);
+                continue;
+              }
+              const isOtherNonShop = hasShoppingType && ctRaw !== "" && !ctLow.includes("쇼핑") && !ctLow.includes("shopping");
+              if (isOtherNonShop) {
+                filteredOutCount++;
+                if (ctRaw) filteredTypes.add(ctRaw);
+                continue;
+              }
+            }
+            parsed.push(rec);
           }
-          if (!parsed.length) {
-            return showToast(filteredOutCount > 0 ? "쇼핑검색 데이터가 없습니다 (파워링크 등 타 유형만 포함됨)." : "유효한 검색어 데이터가 없습니다.");
+          if (!parsed.length && !plParsed.length) {
+            return showToast("유효한 검색어 데이터가 없습니다.");
           }
 
           state.isDemo = false;
-          state.rawRows = parsed;
-          const filterNote = filteredOutCount > 0 ? ` · ${[...filteredTypes].slice(0, 3).join("/")} 등 ${fmtNum(filteredOutCount)}행 자동 제외` : "";
+          state.rawRows = parsed.length ? parsed : null;
+          state.powerlinkRows = plParsed;
+          const parts = [];
+          if (parsed.length) parts.push(`쇼핑검색 ${fmtNum(parsed.length)}행`);
+          if (plParsed.length) parts.push(`파워링크 ${fmtNum(plParsed.length)}행 분리 분석`);
+          else if (filteredOutCount > 0) parts.push(`${[...filteredTypes].slice(0, 3).join("/")} 등 ${fmtNum(filteredOutCount)}행 제외`);
           const st = document.getElementById("uploadStatus");
-          st.textContent = `불러오기 완료: ${file.name} (쇼핑검색 ${fmtNum(parsed.length)}행${filterNote})` + (headerInfo.title ? ` — ${headerInfo.title}` : "");
+          st.textContent = `불러오기 완료: ${file.name} (${parts.join(" · ")})` + (headerInfo.title ? ` — ${headerInfo.title}` : "");
           st.classList.remove("hidden");
           document.getElementById("clearDataBtn").classList.remove("hidden");
-          document.getElementById("dataBadge").textContent = `${file.name} · 쇼핑검색 ${fmtNum(parsed.length)}행`;
+          document.getElementById("dataBadge").textContent = `${file.name} · ${parts.slice(0, 2).join(" / ")}`;
 
-          runAnalysis();
+          if (parsed.length) runAnalysis();
+          else {
+            state.groups = []; state.cands = []; state.exactCands = []; state.noncLite = []; state.powerlinkRows = []; state.plItems = []; state.plExpandedCamps = {}; state.noncAnnotated = [];
+          }
+          analyzePowerlink();
+          renderAll();
+          if (!parsed.length && plParsed.length) switchTab("powerlink");
           showToast("전체 파일 분석 완료!");
         } catch (err) {
           console.error(err);
@@ -2021,6 +2202,7 @@
         showToast(`'${word}' 보호어 등록 · [재분석 실행] 시 반영`);
       }
       renderDictionaryAndDetected();
+      renderPowerlink();
     }
 
     function renderDictionaryAndDetected() {
@@ -2427,6 +2609,398 @@
       });
     }
 
+    function analyzePowerlink() {
+      const rows = state.powerlinkRows || [];
+      if (!rows.length) {
+        state.plItems = [];
+        return;
+      }
+      const targetRoas = Math.max(10, Number(state.plTargetRoas) || 300);
+      const minCost = Math.max(0, Number(state.plMinCost) || 0);
+      const minClk = Math.max(1, Number(state.plMinClk) || 1);
+
+      // Aggregate by camp + ag + kwNorm + matchBucket (일치 vs 확장)
+      const aggMap = new Map();
+      const exactRegSet = new Set();
+      const exactConvSet = new Set();
+
+      for (const r of rows) {
+        const mt = (r.matchType || "일치").trim();
+        const isExt = mt.includes("확장");
+        const bucketType = isExt ? "확장" : "일치";
+        if (!isExt) {
+          exactRegSet.add(`${r.camp}|||${r.ag}|||${r.kwNorm}`);
+          if (r.conv > 0) exactConvSet.add(`${r.camp}|||${r.ag}|||${r.kwNorm}`);
+        }
+        const key = `${r.camp}|||${r.ag}|||${r.kwNorm}|||${bucketType}`;
+        if (!aggMap.has(key)) {
+          aggMap.set(key, {
+            camp: r.camp, ag: r.ag, kw: r.kw, kwNorm: r.kwNorm,
+            matchType: mt, matchBucket: bucketType,
+            impr: 0, clk: 0, cost: 0, conv: 0, rev: 0
+          });
+        }
+        const a = aggMap.get(key);
+        a.impr += r.impr; a.clk += r.clk; a.cost += r.cost; a.conv += r.conv; a.rev += r.rev;
+      }
+
+      const items = [];
+      for (const a of aggMap.values()) {
+        const cost = Math.round(a.cost);
+        const rev = Math.round(a.rev);
+        const cpc = a.clk > 0 ? Math.round(cost / a.clk) : cost;
+        const roas = cost > 0 ? (rev / cost) * 100 : 0;
+        const gkwKey = `${a.camp}|||${a.ag}|||${a.kwNorm}`;
+        const hasExactReg = exactRegSet.has(gkwKey);
+        const hasExactConv = exactConvSet.has(gkwKey);
+
+        let bucket = null, actionLabel = "", guideNote = "", targetCpc = null;
+
+        if (a.matchBucket === "일치") {
+          if (a.conv >= 1 && roas >= targetRoas * 1.2) {
+            bucket = "bid_up";
+            actionLabel = "입찰가 상향";
+            targetCpc = Math.round(cpc * Math.min(1.3, Math.max(1.15, (roas / targetRoas) * 0.85)));
+            guideNote = `목표(${targetRoas}%) 초과 · CPC +15~25% 상향 여력`;
+          } else if (a.conv === 0 && (cost >= minCost || a.clk >= Math.max(minClk, 5))) {
+            bucket = "bid_down";
+            actionLabel = "OFF 권장";
+            targetCpc = 0;
+            guideNote = `무전환 비용 소진 (${fmtNum(a.clk)}클릭 · 전환 0)`;
+          } else if (a.conv > 0 && roas < targetRoas * 0.7 && cost >= minCost) {
+            bucket = "bid_down";
+            actionLabel = "입찰가 하향";
+            targetCpc = Math.max(70, Math.round(cpc * (roas / targetRoas)));
+            guideNote = `목표 ROAS 미달 · 적정 CPC 약 ${fmtNum(targetCpc)}원`;
+          }
+        } else {
+          // 확장검색어
+          if (a.conv >= 1 && roas >= targetRoas) {
+            bucket = "ext_add";
+            actionLabel = hasExactReg ? "확장 고성과(일치보유)" : "신규 키워드 추가";
+            guideNote = hasExactReg ? "이미 일치 보유 중 · 입찰 분리 점검" : `목표 ROAS 달성 · 일치 키워드 등록 추천`;
+          } else if (!hasExactConv && ((a.conv === 0 && (cost >= minCost || a.clk >= minClk)) || (a.conv > 0 && roas < targetRoas * 0.6 && cost >= minCost))) {
+            bucket = "ext_exclude";
+            actionLabel = "확장 제외 필터링";
+            guideNote = a.conv === 0 ? `확장 무전환 누수 (${fmtNum(a.clk)}클릭)` : `확장 저효율 (ROAS ${roas.toFixed(0)}%)`;
+          }
+        }
+
+        if (bucket) {
+          items.push({
+            camp: a.camp, ag: a.ag, kw: a.kw, kwNorm: a.kwNorm,
+            matchType: a.matchType, matchBucket: a.matchBucket,
+            bucket, actionLabel, guideNote, targetCpc, hasExactReg,
+            impr: a.impr, clk: a.clk, cpc, cost, conv: a.conv, rev, roas,
+            selected: true
+          });
+        }
+      }
+
+      state.plItems = items;
+    }
+
+    function renderPowerlinkGroupSelect() {
+      const sel = document.getElementById("plGroupSelect");
+      if (!sel) return;
+      const cur = state.plSelectedGroupKey;
+      const gMap = new Map();
+      for (const it of state.plItems) {
+        const gk = `${it.camp}|||${it.ag}`;
+        gMap.set(gk, (gMap.get(gk) || 0) + 1);
+      }
+      const opts = [`<option value="ALL">전체 파워링크 광고그룹 (${gMap.size}개)</option>`];
+      for (const [gk, cnt] of [...gMap.entries()].sort((a, b) => b[1] - a[1])) {
+        const [camp, ag] = gk.split("|||");
+        opts.push(`<option value="${escHtml(gk)}">${escHtml(camp)} / ${escHtml(ag)} (${cnt}건)</option>`);
+      }
+      sel.innerHTML = opts.join("");
+      sel.value = [...sel.options].some(o => o.value === cur) ? cur : "ALL";
+      state.plSelectedGroupKey = sel.value;
+    }
+
+    function getFilteredPowerlinkItems(ignoreBucket = false) {
+      const gk = state.plSelectedGroupKey;
+      const q = (document.getElementById("plSearch")?.value || "").trim().toLowerCase();
+      const selOnly = document.getElementById("plSelectedOnly")?.checked === true;
+      return state.plItems.filter(it => {
+        if (!ignoreBucket && state.plBucket !== "ALL" && it.bucket !== state.plBucket) return false;
+        if (selOnly && !it.selected) return false;
+        if (gk !== "ALL" && `${it.camp}|||${it.ag}` !== gk) return false;
+        if (q && !it.kw.toLowerCase().includes(q) && !it.camp.toLowerCase().includes(q) && !it.ag.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function updatePowerlinkDock() {
+      const all = getFilteredPowerlinkItems(true);
+      const cnt = b => all.filter(x => x.bucket === b && x.selected).length;
+      document.getElementById("plDockDown").textContent = `${fmtNum(cnt("bid_down"))}개`;
+      document.getElementById("plDockUp").textContent = `${fmtNum(cnt("bid_up"))}개`;
+      document.getElementById("plDockExtAdd").textContent = `${fmtNum(cnt("ext_add"))}개`;
+      document.getElementById("plDockExtExcl").textContent = `${fmtNum(cnt("ext_exclude"))}개`;
+    }
+
+    function renderPowerlink() {
+      const hasPl = state.powerlinkRows && state.powerlinkRows.length > 0;
+      const emptyEl = document.getElementById("plEmptyState");
+      const wrapEl = document.getElementById("plDataWrap");
+      const badgeEl = document.getElementById("tabBadgePowerlink");
+      if (emptyEl) emptyEl.classList.toggle("hidden", hasPl);
+      if (wrapEl) wrapEl.classList.toggle("hidden", !hasPl);
+      if (badgeEl) {
+        badgeEl.textContent = fmtNum(state.plItems.length);
+        badgeEl.classList.toggle("hidden", !hasPl);
+      }
+      if (!hasPl) return;
+
+      // KPIs
+      const totCost = Math.round(state.powerlinkRows.reduce((s, r) => s + r.cost, 0));
+      const totRev = Math.round(state.powerlinkRows.reduce((s, r) => s + r.rev, 0));
+      const totConv = state.powerlinkRows.reduce((s, r) => s + r.conv, 0);
+      document.getElementById("plKpiCost").textContent = `${fmtNum(totCost)}원`;
+      document.getElementById("plKpiRoas").textContent = `ROAS ${fmtRoas(totRev, totCost)}`;
+      document.getElementById("plKpiRev").textContent = `매출 ${fmtNum(totRev)}원 · 전환 ${fmtNum(totConv)}건`;
+
+      const downs = state.plItems.filter(x => x.bucket === "bid_down");
+      const ups = state.plItems.filter(x => x.bucket === "bid_up");
+      const extAdds = state.plItems.filter(x => x.bucket === "ext_add");
+      const extExcls = state.plItems.filter(x => x.bucket === "ext_exclude");
+
+      document.getElementById("plKpiDownCnt").textContent = `${fmtNum(downs.length)}건`;
+      document.getElementById("plKpiDownCost").textContent = `${fmtNum(downs.reduce((s, x) => s + x.cost, 0))}원`;
+      document.getElementById("plKpiUpCnt").textContent = `${fmtNum(ups.length)}건`;
+      document.getElementById("plKpiUpRev").textContent = `${fmtNum(ups.reduce((s, x) => s + x.rev, 0))}원`;
+      document.getElementById("plKpiExtSummary").textContent = `추가 ${fmtNum(extAdds.length)} · 제외 ${fmtNum(extExcls.length)}`;
+      document.getElementById("plKpiExtSave").textContent = `${fmtNum(extExcls.reduce((s, x) => s + x.cost, 0))}원`;
+
+      // Bucket pill counts & active styles
+      const bucketStyles = {
+        bid_down: "bg-[#ffecee] text-[#d92d20] ring-1 ring-[#d92d20]/25",
+        bid_up: "bg-[#e7f7ef] text-[#0a7d4f] ring-1 ring-[#0a7d4f]/25",
+        ext_add: "bg-[#e8f3ff] text-[#1b64da] ring-1 ring-[#3182f6]/25",
+        ext_exclude: "bg-violet-100 text-violet-700 ring-1 ring-violet-300",
+        ALL: "bg-[#191f28] text-white"
+      };
+      const counts = { bid_down: downs.length, bid_up: ups.length, ext_add: extAdds.length, ext_exclude: extExcls.length, ALL: state.plItems.length };
+      document.querySelectorAll(".pl-bucket-btn").forEach(btn => {
+        const b = btn.dataset.bucket;
+        const active = state.plBucket === b;
+        btn.className = `pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition ${active ? bucketStyles[b] : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"}`;
+        const sp = btn.querySelector(".pl-bcnt");
+        if (sp) sp.textContent = fmtNum(counts[b] || 0);
+      });
+
+      renderPowerlinkGroupSelect();
+      updatePowerlinkDock();
+
+      const filtered = getFilteredPowerlinkItems(false);
+      const wrap = document.getElementById("plGroupedWrap");
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="card p-10 text-center text-sm text-[#4e5968]">현재 조건(목표 ROAS ${state.plTargetRoas}% · 최소비용 ${fmtNum(state.plMinCost)}원)에 해당하는 키워드가 없습니다.</div>`;
+        return;
+      }
+
+      const sortFn = (a, b) => {
+        if (state.plSortMode === "rev") return b.rev - a.rev || b.cost - a.cost;
+        if (state.plSortMode === "roas_asc") return a.roas - b.roas || b.cost - a.cost;
+        if (state.plSortMode === "roas_desc") return b.roas - a.roas || b.rev - a.rev;
+        return b.cost - a.cost || b.clk - a.clk;
+      };
+
+      const campMap = new Map();
+      for (const it of filtered) {
+        if (!campMap.has(it.camp)) campMap.set(it.camp, new Map());
+        const agMap = campMap.get(it.camp);
+        if (!agMap.has(it.ag)) agMap.set(it.ag, []);
+        agMap.get(it.ag).push(it);
+      }
+
+      const sortedCamps = [...campMap.entries()].sort((a, b) => {
+        const cA = [...a[1].values()].flat().reduce((s, x) => s + x.cost, 0);
+        const cB = [...b[1].values()].flat().reduce((s, x) => s + x.cost, 0);
+        return cB - cA;
+      });
+
+      const expBtn = document.getElementById("plExpandAllBtn");
+      if (expBtn) {
+        const anyClosed = sortedCamps.some(([c]) => !state.plExpandedCamps[c]);
+        expBtn.textContent = anyClosed ? "모두 펼치기" : "모두 접기";
+      }
+
+      const actionPill = it => {
+        if (it.actionLabel === "OFF 권장") return "bg-[#ffecee] text-[#d92d20]";
+        if (it.bucket === "bid_down") return "bg-[#fff4e5] text-[#b45309]";
+        if (it.bucket === "bid_up") return "bg-[#e7f7ef] text-[#0a7d4f]";
+        if (it.bucket === "ext_add") return "bg-[#e8f3ff] text-[#1b64da]";
+        return "bg-violet-100 text-violet-700";
+      };
+
+      wrap.innerHTML = sortedCamps.map(([camp, agMap]) => {
+        const allItems = [...agMap.values()].flat();
+        const selItems = allItems.filter(x => x.selected);
+        const totCostC = allItems.reduce((s, x) => s + x.cost, 0);
+        const allChecked = allItems.length > 0 && selItems.length === allItems.length;
+        const isOpen = Boolean(state.plExpandedCamps[camp]);
+
+        const sortedAgs = [...agMap.entries()].sort((a, b) => {
+          const sA = a[1].reduce((s, x) => s + x.cost, 0);
+          const sB = b[1].reduce((s, x) => s + x.cost, 0);
+          return sB - sA;
+        });
+
+        const agHtml = sortedAgs.map(([ag, list]) => {
+          list.sort(sortFn);
+          const agSel = list.filter(x => x.selected);
+          const agCost = list.reduce((s, x) => s + x.cost, 0);
+          return `
+            <div class="border-t border-[#e5e8eb]">
+              <div class="px-5 py-2.5 bg-[#f9fafb] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-[#191f28]">${escHtml(ag)}</span>
+                  <span class="text-[11px] text-[#8b95a1]">${list.length}건 · 선택 ${agSel.length}건 · 비용 ${fmtNum(agCost)}원</span>
+                </div>
+                <button type="button" class="pl-ag-copy btn-secondary px-2.5 py-1 rounded-lg text-[11px] cursor-pointer" data-camp="${escHtml(camp)}" data-ag="${escHtml(ag)}">그룹 복사</button>
+              </div>
+              <div class="overflow-x-auto thin-scroll">
+                <table class="min-w-full text-[12.5px]">
+                  <thead class="text-[#4e5968] text-[11px] border-b border-[#e5e8eb] bg-white">
+                    <tr>
+                      <th class="px-4 py-2 text-center w-10">선택</th>
+                      <th class="px-3 py-2 text-left font-semibold">검색어</th>
+                      <th class="px-2.5 py-2 text-center font-semibold">유형</th>
+                      <th class="px-2.5 py-2 text-center font-semibold">추천 액션</th>
+                      <th class="px-2.5 py-2 text-right font-semibold">클릭</th>
+                      <th class="px-2.5 py-2 text-right font-semibold">평균 CPC</th>
+                      <th class="px-2.5 py-2 text-right font-semibold">총비용</th>
+                      <th class="px-2.5 py-2 text-right font-semibold">전환 / 매출</th>
+                      <th class="px-3 py-2 text-right font-semibold">ROAS</th>
+                      <th class="px-4 py-2 text-left font-semibold">가이드</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#f2f4f6]">
+                    ${list.map(it => {
+                      const idx = state.plItems.indexOf(it);
+                      const roasColor = it.roas >= state.plTargetRoas ? "text-[#0a7d4f]" : (it.conv === 0 ? "text-[#d92d20]" : "text-[#b45309]");
+                      return `
+                        <tr class="hover:bg-[#f7f8fa] transition ${it.selected ? '' : 'opacity-55'}">
+                          <td class="px-4 py-2.5 text-center">
+                            <input type="checkbox" class="pl-row-cb w-4 h-4 rounded accent-[#3182f6] cursor-pointer" data-idx="${idx}" ${it.selected ? "checked" : ""} />
+                          </td>
+                          <td class="px-3 py-2.5 font-semibold text-[#191f28]">${escHtml(it.kw)}</td>
+                          <td class="px-2.5 py-2.5 text-center">
+                            <span class="px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${it.matchBucket === '확장' ? 'bg-violet-50 text-violet-700' : 'bg-[#f2f4f6] text-[#4e5968]'}">${escHtml(it.matchType)}</span>
+                          </td>
+                          <td class="px-2.5 py-2.5 text-center">
+                            <span class="px-2.5 py-0.5 rounded-md text-[10.5px] font-bold ${actionPill(it)}">${escHtml(it.actionLabel)}</span>
+                          </td>
+                          <td class="px-2.5 py-2.5 text-right tabular text-[#4e5968]">${fmtNum(it.clk)}</td>
+                          <td class="px-2.5 py-2.5 text-right tabular text-[#4e5968]">${fmtNum(it.cpc)}원</td>
+                          <td class="px-2.5 py-2.5 text-right tabular font-semibold text-[#191f28]">${fmtNum(it.cost)}원</td>
+                          <td class="px-2.5 py-2.5 text-right tabular text-[#4e5968]">${fmtNum(it.conv)}건 · ${fmtNum(it.rev)}원</td>
+                          <td class="px-3 py-2.5 text-right tabular font-bold ${roasColor}">${it.roas.toFixed(0)}%</td>
+                          <td class="px-4 py-2.5 text-[11px] text-[#4e5968]">${escHtml(it.guideNote)}</td>
+                        </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="card overflow-hidden">
+            <div class="px-5 py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-[#f7f8fa] transition pl-camp-header" data-camp="${escHtml(camp)}">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox" class="pl-camp-cb w-4 h-4 rounded accent-[#3182f6] cursor-pointer shrink-0" data-camp="${escHtml(camp)}" ${allChecked ? "checked" : ""} />
+                <span class="text-[#8b95a1] text-xs transition-transform ${isOpen ? 'rotate-90' : ''}">▶</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[#191f28] truncate">${escHtml(camp)}</div>
+                  <div class="text-[11px] text-[#8b95a1]">광고그룹 ${agMap.size}개 · 대상 ${allItems.length}건 · 총비용 ${fmtNum(totCostC)}원</div>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#f2f4f6] text-[#191f28] tabular shrink-0">선택 ${selItems.length}개</span>
+            </div>
+            <div class="${isOpen ? '' : 'hidden'}">${agHtml}</div>
+          </div>`;
+      }).join("");
+
+      wrap.querySelectorAll(".pl-camp-header").forEach(el => {
+        el.addEventListener("click", e => {
+          if (e.target.closest("input, button")) return;
+          const c = el.dataset.camp;
+          state.plExpandedCamps[c] = !state.plExpandedCamps[c];
+          renderPowerlink();
+        });
+      });
+      wrap.querySelectorAll(".pl-camp-cb").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const c = cb.dataset.camp;
+          filtered.filter(x => x.camp === c).forEach(x => { x.selected = cb.checked; });
+          renderPowerlink();
+        });
+      });
+      wrap.querySelectorAll(".pl-row-cb").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const it = state.plItems[Number(cb.dataset.idx)];
+          if (it) it.selected = cb.checked;
+          if (document.getElementById("plSelectedOnly")?.checked) { renderPowerlink(); return; }
+          updatePowerlinkDock();
+        });
+      });
+      wrap.querySelectorAll(".pl-ag-copy").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const toks = filtered.filter(x => x.camp === btn.dataset.camp && x.ag === btn.dataset.ag && x.selected).map(x => x.kw);
+          if (!toks.length) return showToast("선택된 파워링크 키워드가 없습니다.");
+          copyText([...new Set(toks)].join("\n"));
+          showToast(`${btn.dataset.ag} ${toks.length}개 복사 완료`);
+        });
+      });
+    }
+
+    function exportPowerlinkExcel() {
+      if (!state.powerlinkRows.length) return showToast("파워링크 데이터가 없습니다.");
+      const allSel = getFilteredPowerlinkItems(true).filter(x => x.selected);
+      if (!allSel.length) return showToast("엑셀로 내보낼 선택된 파워링크 키워드가 없습니다.");
+
+      const wb = XLSX.utils.book_new();
+      const mapRow = it => ({
+        "캠페인": it.camp,
+        "광고그룹": it.ag,
+        "검색어": it.kw,
+        "검색유형": it.matchType,
+        "추천 액션": it.actionLabel,
+        "클릭수": it.clk,
+        "평균 CPC(원)": it.cpc,
+        "권장 CPC(원)": it.targetCpc != null ? it.targetCpc : "-",
+        "총비용(원)": it.cost,
+        "전환수": it.conv,
+        "전환매출액(원)": it.rev,
+        "ROAS(%)": Number(it.roas.toFixed(1)),
+        "목표 ROAS(%)": state.plTargetRoas,
+        "액션 가이드": it.guideNote
+      });
+
+      const sheets = [
+        ["입찰가 하향·OFF", allSel.filter(x => x.bucket === "bid_down").sort((a, b) => b.cost - a.cost)],
+        ["입찰가 상향", allSel.filter(x => x.bucket === "bid_up").sort((a, b) => b.rev - a.rev)],
+        ["확장_키워드추가", allSel.filter(x => x.bucket === "ext_add").sort((a, b) => b.rev - a.rev)],
+        ["확장_제외필터링", allSel.filter(x => x.bucket === "ext_exclude").sort((a, b) => b.cost - a.cost)]
+      ];
+
+      for (const [name, list] of sheets) {
+        const rows = list.length ? list.map(mapRow) : [{ "안내": `선택된 [${name}] 항목이 없습니다.` }];
+        const ws = XLSX.utils.json_to_sheet(rows);
+        autoFitCols(ws, rows, 11, 38);
+        XLSX.utils.book_append_sheet(wb, ws, name);
+      }
+
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      XLSX.writeFile(wb, `파워링크_최적화_ROAS${state.plTargetRoas}_${stamp}.xlsx`);
+      showToast(`파워링크 선택 ${allSel.length}건 엑셀 다운로드 완료`);
+    }
+
     function switchTab(name) {
       document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.getElementById("tab-summary").classList.toggle("hidden", name !== "summary");
@@ -2434,7 +3008,9 @@
       document.getElementById("tab-exact").classList.toggle("hidden", name !== "exact");
       document.getElementById("tab-oneclick").classList.toggle("hidden", name !== "oneclick");
       document.getElementById("tab-dictionary").classList.toggle("hidden", name !== "dictionary");
+      document.getElementById("tab-powerlink").classList.toggle("hidden", name !== "powerlink");
       if (name === "summary") { renderKPIs(); renderCharts(); renderSummaryTable(); }
+      if (name === "powerlink") renderPowerlink();
       if (name === "exact") renderExactCandidates();
       if (name === "oneclick") renderOneClick();
     }
@@ -2818,6 +3394,60 @@
     });
     document.getElementById("exactExportExcelBtn").addEventListener("click", exportExcel);
 
+    document.querySelectorAll(".pl-roas-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.plTargetRoas = Number(btn.dataset.roas) || 300;
+        document.getElementById("plTargetRoas").value = state.plTargetRoas;
+        analyzePowerlink();
+        renderPowerlink();
+      });
+    });
+    ["plTargetRoas", "plMinCost", "plMinClk"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", () => {
+        state.plTargetRoas = Math.max(10, Number(document.getElementById("plTargetRoas").value) || 300);
+        state.plMinCost = Math.max(0, Number(document.getElementById("plMinCost").value) || 0);
+        state.plMinClk = Math.max(1, Number(document.getElementById("plMinClk").value) || 1);
+        analyzePowerlink();
+        renderPowerlink();
+      });
+    });
+    document.querySelectorAll(".pl-bucket-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.plBucket = btn.dataset.bucket;
+        renderPowerlink();
+      });
+    });
+    document.getElementById("plGroupSelect")?.addEventListener("change", e => {
+      state.plSelectedGroupKey = e.target.value;
+      if (state.plSelectedGroupKey !== "ALL") state.plExpandedCamps[state.plSelectedGroupKey.split("|||")[0]] = true;
+      renderPowerlink();
+    });
+    document.getElementById("plSearch")?.addEventListener("input", renderPowerlink);
+    document.getElementById("plSelectedOnly")?.addEventListener("change", renderPowerlink);
+    document.getElementById("plSortSelect")?.addEventListener("change", e => {
+      state.plSortMode = e.target.value;
+      renderPowerlink();
+    });
+    document.getElementById("plExpandAllBtn")?.addEventListener("click", () => {
+      const camps = [...new Set(getFilteredPowerlinkItems(false).map(x => x.camp))];
+      const anyClosed = camps.some(c => !state.plExpandedCamps[c]);
+      camps.forEach(c => { state.plExpandedCamps[c] = anyClosed; });
+      renderPowerlink();
+    });
+    document.getElementById("plToggleAllBtn")?.addEventListener("click", () => {
+      const list = getFilteredPowerlinkItems(false);
+      const allSel = list.length > 0 && list.every(x => x.selected);
+      list.forEach(x => { x.selected = !allSel; });
+      renderPowerlink();
+    });
+    document.getElementById("plCopyBtn")?.addEventListener("click", () => {
+      const toks = [...new Set(getFilteredPowerlinkItems(false).filter(x => x.selected).map(x => x.kw))];
+      if (!toks.length) return showToast("복사할 선택 키워드가 없습니다.");
+      copyText(toks.join("\n"));
+      showToast(`파워링크 ${toks.length}개 키워드 복사 완료`);
+    });
+    document.getElementById("plExportExcelBtn")?.addEventListener("click", exportPowerlinkExcel);
+
     document.getElementById("oneClickMinCpc").addEventListener("input", renderOneClick);
     document.getElementById("addProtectForm").addEventListener("submit", e => {
       e.preventDefault();
@@ -2942,7 +3572,7 @@
     });
 
     // 1-click row selection for both Phrase and Exact tables
-    ["candGroupedWrap", "candTableWrap", "exactGroupedWrap"].forEach(wid => {
+    ["candGroupedWrap", "candTableWrap", "exactGroupedWrap", "plGroupedWrap"].forEach(wid => {
       document.getElementById(wid)?.addEventListener("click", e => {
         if (e.target.closest("input, button, a, select, textarea, label")) return;
         const tr = e.target.closest("tbody tr");
