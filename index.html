@@ -372,6 +372,11 @@
 
           <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
             <span id="doneProgressText" class="text-[11px] text-[#8b95a1] tabular hidden xl:inline">작업 완료 0 / 0개 그룹</span>
+            <select id="candSortSelect" class="input-clean px-2.5 py-1 text-[11.5px] font-medium cursor-pointer">
+              <option value="save">절감액 높은 순</option>
+              <option value="spend">광고비 많이 쓴 순</option>
+              <option value="name">이름순 (가나다)</option>
+            </select>
             <button id="expandAllCampsBtn" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer">모두 펼치기</button>
             <div class="inline-flex p-0.5 rounded-lg bg-[#f2f4f6]">
               <button id="viewGroupedBtn" class="view-pill active px-3 py-1 text-[11.5px] rounded-md cursor-pointer transition">캠페인별</button>
@@ -493,6 +498,11 @@
               <input id="exactUncoveredOnly" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-[#3182f6] cursor-pointer" />
               <span>구문 미커버만</span>
             </label>
+            <select id="exactSortSelect" class="input-clean px-2.5 py-1 text-[11.5px] font-medium cursor-pointer">
+              <option value="save">절감액 높은 순</option>
+              <option value="spend">광고비 많이 쓴 순</option>
+              <option value="name">이름순 (가나다)</option>
+            </select>
             <button id="exactExpandAllBtn" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer">모두 펼치기</button>
           </div>
         </div>
@@ -852,6 +862,7 @@
       exactCands: [],
       exactExpandedCamps: {},
       exactSelectedGroupKey: "ALL",
+      listSortMode: "save",
       expandedCamps: {},
       selectedGroupKey: "ALL",
       candViewMode: "grouped",
@@ -1712,6 +1723,22 @@
       });
     }
 
+    function getSpendMaps() {
+      const campSpend = new Map(), agSpend = new Map();
+      for (const g of state.groups) {
+        const tc = g.totCost || 0;
+        campSpend.set(g.camp, (campSpend.get(g.camp) || 0) + tc);
+        agSpend.set(`${g.camp}|||${g.ag}`, tc);
+      }
+      return { campSpend, agSpend };
+    }
+
+    function compareBySortMode(aName, aSave, aSpend, bName, bSave, bSpend) {
+      if (state.listSortMode === "spend") return (bSpend - aSpend) || (bSave - aSave) || aName.localeCompare(bName, "ko");
+      if (state.listSortMode === "name") return aName.localeCompare(bName, "ko");
+      return (bSave - aSave) || (bSpend - aSpend) || aName.localeCompare(bName, "ko");
+    }
+
     function renderCandidates() {
       const list = getFilteredCands();
       const groupedWrap = document.getElementById("candGroupedWrap");
@@ -1733,14 +1760,28 @@
           agMap.get(c.ag).push(c);
         }
 
-        groupedWrap.innerHTML = [...campMap.entries()].map(([campName, agMap]) => {
+        const { campSpend, agSpend } = getSpendMaps();
+        const sortedCamps = [...campMap.entries()].sort(([cA, mA], [cB, mB]) => {
+          const saveA = [...mA.values()].flat().reduce((s, x) => s + (x.cost || 0), 0);
+          const saveB = [...mB.values()].flat().reduce((s, x) => s + (x.cost || 0), 0);
+          return compareBySortMode(cA, saveA, campSpend.get(cA) || 0, cB, saveB, campSpend.get(cB) || 0);
+        });
+
+        groupedWrap.innerHTML = sortedCamps.map(([campName, agMap]) => {
           const campItems = [...agMap.values()].flat();
           const campSel = campItems.filter(x => x.selected);
           const campCost = campSel.reduce((a, b) => a + b.cost, 0);
+          const campTotSpend = campSpend.get(campName) || 0;
           const campAllChecked = campItems.length > 0 && campItems.every(x => x.selected);
           const isExpanded = Boolean(state.expandedCamps[campName]);
 
-          const agHtml = [...agMap.entries()].map(([agName, items]) => {
+          const sortedAgs = [...agMap.entries()].sort(([aA, lA], [aB, lB]) => {
+            const sA = lA.reduce((s, x) => s + (x.cost || 0), 0);
+            const sB = lB.reduce((s, x) => s + (x.cost || 0), 0);
+            return compareBySortMode(aA, sA, agSpend.get(`${campName}|||${aA}`) || 0, aB, sB, agSpend.get(`${campName}|||${aB}`) || 0);
+          });
+
+          const agHtml = sortedAgs.map(([agName, items]) => {
             const gk = `${campName}|||${agName}`;
             const selItems = items.filter(x => x.selected);
             const selCost = selItems.reduce((a, b) => a + b.cost, 0);
@@ -2048,7 +2089,7 @@
 
     function getSelectedPhraseTokenMap() {
       const m = new Map();
-      for (const c of state.cands) {
+      for (const c of getFilteredCands()) {
         if (!c.selected) continue;
         const gk = `${c.camp}|||${c.ag}`;
         if (!m.has(gk)) m.set(gk, []);
@@ -2102,11 +2143,11 @@
       const selected = filtered.filter(x => x.selected);
       const exactCost = selected.reduce((s, x) => s + (x.cost || 0), 0);
 
-      // 구문 선택 실절감액 + 구문 미커버 일치 선택 절감액 합산
-      const allSelPhrase = state.cands.filter(c => c.selected);
-      const phraseNet = calcNetCostForSelection(allSelPhrase);
-      const uncoveredSelExactCost = state.exactCands
-        .filter(x => x.selected && !isCoveredByPhrase(phraseMap, x.camp, x.ag, x.kwNorm))
+      // 현재 필터 기준으로 실제 선택된 구문 + 일치 절감액만 합산 (화면 표시 = 엑셀 출력 1:1 일치)
+      const visibleSelPhrase = getFilteredCands().filter(c => c.selected);
+      const phraseNet = calcNetCostForSelection(visibleSelPhrase);
+      const uncoveredSelExactCost = selected
+        .filter(x => !isCoveredByPhrase(phraseMap, x.camp, x.ag, x.kwNorm))
         .reduce((s, x) => s + (x.cost || 0), 0);
 
       document.getElementById("exactSelectedCount").textContent = `${fmtNum(selected.length)}개`;
@@ -2150,14 +2191,28 @@
         return "bg-sky-50 text-sky-700 border-sky-200/70";
       };
 
-      wrap.innerHTML = [...campMap.entries()].map(([camp, agMap]) => {
+      const { campSpend, agSpend } = getSpendMaps();
+      const sortedExCamps = [...campMap.entries()].sort(([cA, mA], [cB, mB]) => {
+        const saveA = [...mA.values()].flat().reduce((s, x) => s + (x.cost || 0), 0);
+        const saveB = [...mB.values()].flat().reduce((s, x) => s + (x.cost || 0), 0);
+        return compareBySortMode(cA, saveA, campSpend.get(cA) || 0, cB, saveB, campSpend.get(cB) || 0);
+      });
+
+      wrap.innerHTML = sortedExCamps.map(([camp, agMap]) => {
         const allItems = [...agMap.values()].flat();
         const selItems = allItems.filter(x => x.selected);
         const selCost = selItems.reduce((s, x) => s + (x.cost || 0), 0);
+        const campTotSpend = campSpend.get(camp) || 0;
         const allChecked = allItems.length > 0 && selItems.length === allItems.length;
         const isOpen = Boolean(state.exactExpandedCamps[camp]);
 
-        const agHtml = [...agMap.entries()].map(([ag, list]) => {
+        const sortedExAgs = [...agMap.entries()].sort(([aA, lA], [aB, lB]) => {
+          const sA = lA.reduce((s, x) => s + (x.cost || 0), 0);
+          const sB = lB.reduce((s, x) => s + (x.cost || 0), 0);
+          return compareBySortMode(aA, sA, agSpend.get(`${camp}|||${aA}`) || 0, aB, sB, agSpend.get(`${camp}|||${aB}`) || 0);
+        });
+
+        const agHtml = sortedExAgs.map(([ag, list]) => {
           const gk = `${camp}|||${ag}`;
           const agSel = list.filter(x => x.selected);
           const agCost = agSel.reduce((s, x) => s + (x.cost || 0), 0);
@@ -2232,7 +2287,7 @@
                 <span class="text-slate-400 text-xs transition-transform ${isOpen ? 'rotate-90' : ''}">▶</span>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-slate-900 truncate">${escHtml(camp)}</div>
-                  <div class="text-[11px] text-slate-500">광고그룹 ${agMap.size}개 · 일치 후보 ${allItems.length}개</div>
+                  <div class="text-[11px] text-slate-500">광고그룹 ${agMap.size}개 · 일치 후보 ${allItems.length}개 · 총광고비 ${fmtNum(campTotSpend)}원</div>
                 </div>
               </div>
               <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular shrink-0">선택 ${selItems.length}개 · ${fmtNum(selCost)}원</span>
@@ -2316,10 +2371,8 @@
 
     function exportExcel() {
       if (!state.groups.length) return showToast("먼저 검색어 보고서 파일을 업로드해 주세요.");
-      const selectedCands = state.cands.filter(c => c.selected);
-      const phraseMap = getSelectedPhraseTokenMap();
-      const uncoveredOnly = document.getElementById("exactUncoveredOnly")?.checked !== false;
-      const selectedExacts = state.exactCands.filter(ex => ex.selected && (!uncoveredOnly || !isCoveredByPhrase(phraseMap, ex.camp, ex.ag, ex.kwNorm)));
+      const selectedCands = getFilteredCands().filter(c => c.selected);
+      const selectedExacts = getFilteredExactCands().filter(ex => ex.selected);
 
       if (!selectedCands.length && !selectedExacts.length) {
         return showToast("엑셀로 내보낼 선택된 구문/일치 제외 키워드가 없습니다.");
@@ -2341,6 +2394,8 @@
         exMap.get(gk).list.push(ex);
       }
 
+      const { agSpend } = getSpendMaps();
+
       // Tab 1: 구문 제외 (선택한 구문 키워드만 캠페인·그룹별 정리)
       const phraseBulkRows = [...cgMap.values()].map(item => {
         item.list.sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
@@ -2355,6 +2410,7 @@
         return {
           "캠페인": item.camp,
           "광고그룹": item.ag,
+          "그룹 총광고비(원)": agSpend.get(gk) || 0,
           "선택 구문 수": item.list.length,
           "70개 한도(구문+일치)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
           "단순 합산 비용(원)": grossCost,
@@ -2363,7 +2419,7 @@
           "구문 제외 키워드 (쉼표 구분)": capped.map(x => x.token).join(", "),
           "안전도 요약": `전그룹안전 ${safeCnt}건 / 타그룹충돌 ${otherCnt}건`
         };
-      }).sort((a, b) => a["캠페인"].localeCompare(b["캠페인"], "ko") || b["중복제거 실절감액(원)"] - a["중복제거 실절감액(원)"]);
+      }).sort((a, b) => compareBySortMode(a["캠페인"], a["중복제거 실절감액(원)"], a["그룹 총광고비(원)"], b["캠페인"], b["중복제거 실절감액(원)"], b["그룹 총광고비(원)"]));
 
       const wsPhrase = XLSX.utils.json_to_sheet(phraseBulkRows.length ? phraseBulkRows : [{ "안내": "대시보드에서 선택된 구문 제외 키워드가 없습니다." }]);
       autoFitCols(wsPhrase, phraseBulkRows.length ? phraseBulkRows : [{ "안내": "대시보드에서 선택된 구문 제외 키워드가 없습니다." }], 12, 46);
@@ -2383,6 +2439,7 @@
         return {
           "캠페인": item.camp,
           "광고그룹": item.ag,
+          "그룹 총광고비(원)": agSpend.get(gk) || 0,
           "선택 일치 수": item.list.length,
           "70개 한도(구문+일치)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
           "일치 제외 절감액(원)": totalCost,
@@ -2390,7 +2447,7 @@
           "일치 제외 키워드 (쉼표 구분)": capped.map(x => x.kw).join(", "),
           "안전도 요약": `전그룹안전 ${safeCnt}건 / 타그룹충돌 ${otherCnt}건`
         };
-      }).sort((a, b) => a["캠페인"].localeCompare(b["캠페인"], "ko") || b["일치 제외 절감액(원)"] - a["일치 제외 절감액(원)"]);
+      }).sort((a, b) => compareBySortMode(a["캠페인"], a["일치 제외 절감액(원)"], a["그룹 총광고비(원)"], b["캠페인"], b["일치 제외 절감액(원)"], b["그룹 총광고비(원)"]));
 
       const wsExact = XLSX.utils.json_to_sheet(exactBulkRows.length ? exactBulkRows : [{ "안내": "대시보드에서 선택된 일치 제외 키워드가 없습니다." }]);
       autoFitCols(wsExact, exactBulkRows.length ? exactBulkRows : [{ "안내": "대시보드에서 선택된 일치 제외 키워드가 없습니다." }], 12, 46);
@@ -2399,7 +2456,10 @@
       // Tab 3: 구문 상세 (선택된 구문 키워드만 1행 1키워드)
       if (selectedCands.length > 0) {
         const phraseDetailRows = [];
-        for (const item of [...cgMap.values()].sort((a, b) => a.camp.localeCompare(b.camp, "ko") || a.ag.localeCompare(b.ag, "ko"))) {
+        for (const item of [...cgMap.values()].sort((a, b) => {
+          const sA = calcNetCostForSelection(a.list), sB = calcNetCostForSelection(b.list);
+          return compareBySortMode(a.camp, sA, agSpend.get(`${a.camp}|||${a.ag}`) || 0, b.camp, sB, agSpend.get(`${b.camp}|||${b.ag}`) || 0);
+        })) {
           item.list.sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
           item.list.forEach((c, idx) => {
             phraseDetailRows.push({
@@ -2424,7 +2484,10 @@
       // Tab 4: 일치 상세 (선택된 일치 키워드만 1행 1키워드)
       if (selectedExacts.length > 0) {
         const exactDetailRows = [];
-        for (const item of [...exMap.values()].sort((a, b) => a.camp.localeCompare(b.camp, "ko") || a.ag.localeCompare(b.ag, "ko"))) {
+        for (const item of [...exMap.values()].sort((a, b) => {
+          const sA = a.list.reduce((s, x) => s + (x.cost || 0), 0), sB = b.list.reduce((s, x) => s + (x.cost || 0), 0);
+          return compareBySortMode(a.camp, sA, agSpend.get(`${a.camp}|||${a.ag}`) || 0, b.camp, sB, agSpend.get(`${b.camp}|||${b.ag}`) || 0);
+        })) {
           item.list.sort((a, b) => b.cost - a.cost || b.clk - a.clk);
           item.list.forEach((ex, idx) => {
             exactDetailRows.push({
@@ -2653,6 +2716,16 @@
       if (!lines.length) return showToast("복사할 일치 제외 키워드가 없습니다.");
       copyText(lines.join(", "));
       showToast(`일치 제외 ${lines.length}개 쉼표 복사 완료`);
+    });
+    ["candSortSelect", "exactSortSelect"].forEach(id => {
+      document.getElementById(id)?.addEventListener("change", e => {
+        state.listSortMode = e.target.value;
+        const other = id === "candSortSelect" ? "exactSortSelect" : "candSortSelect";
+        const otherEl = document.getElementById(other);
+        if (otherEl) otherEl.value = state.listSortMode;
+        renderCandidates();
+        renderExactCandidates();
+      });
     });
     document.getElementById("exactExportExcelBtn").addEventListener("click", exportExcel);
 
