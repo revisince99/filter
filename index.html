@@ -270,19 +270,21 @@
               <span id="kpiNoncShare" class="text-xs font-bold text-[#d92d20] tabular">-</span>
             </div>
             <p id="kpiNoncCost" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#191f28] mt-1.5 tabular">-</p>
-            <div class="w-full h-1.5 bg-[#f2f4f6] rounded-full mt-3 overflow-hidden">
+            <div class="w-full h-1.5 bg-[#f2f4f6] rounded-full mt-2.5 overflow-hidden">
               <div id="kpiNoncBar" class="h-full bg-[#f04438] rounded-full transition-all duration-500" style="width:0%"></div>
             </div>
+            <p id="kpiNoncRemain" class="text-[11px] text-[#4e5968] mt-2 tabular">제외 후 잔여 -</p>
           </div>
           <div class="card p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <p class="text-xs font-medium text-[#0a7d4f]">구문 제외 절감 기대액</p>
+              <p class="text-xs font-medium text-[#0a7d4f]">선택 제외 절감 기대액</p>
               <span id="kpiSaveShare" class="text-xs font-bold text-[#0a7d4f] tabular">-</span>
             </div>
             <p id="kpiSaveCost" class="text-xl sm:text-[26px] font-bold tracking-[-0.03em] text-[#0a7d4f] mt-1.5 tabular">-</p>
-            <div class="w-full h-1.5 bg-[#e7f7ef] rounded-full mt-3 overflow-hidden">
+            <div class="w-full h-1.5 bg-[#e7f7ef] rounded-full mt-2.5 overflow-hidden">
               <div id="kpiSaveBar" class="h-full bg-[#12b76a] rounded-full transition-all duration-500" style="width:0%"></div>
             </div>
+            <p id="kpiSaveBreakdown" class="text-[11px] text-[#0a7d4f]/90 mt-2 tabular">구문 0개 · 일치 0개 선택</p>
           </div>
           <div class="card p-5 flex flex-col justify-between">
             <p class="text-xs font-medium text-[#4e5968]">같은 그룹 전환 충돌</p>
@@ -1417,6 +1419,51 @@
       if (hb) hb.style.width = total > 0 ? `${Math.round((doneCnt / total) * 100)}%` : "0%";
     }
 
+    function getLiveSelectionSummary() {
+      const selPhrase = typeof getFilteredCands === "function" ? getFilteredCands().filter(c => c.selected) : state.cands.filter(c => c.selected);
+      const selExact = typeof getFilteredExactCands === "function" ? getFilteredExactCands().filter(ex => ex.selected) : state.exactCands.filter(ex => ex.selected);
+      const phraseMap = typeof getSelectedPhraseTokenMap === "function" ? getSelectedPhraseTokenMap() : new Map();
+
+      const groupPhraseMap = new Map();
+      for (const c of selPhrase) {
+        const gk = `${c.camp}|||${c.ag}`;
+        if (!groupPhraseMap.has(gk)) groupPhraseMap.set(gk, []);
+        groupPhraseMap.get(gk).push(c);
+      }
+      const groupExactAddMap = new Map();
+      const groupExactCntMap = new Map();
+      let exactAddTotal = 0;
+      for (const ex of selExact) {
+        const gk = `${ex.camp}|||${ex.ag}`;
+        groupExactCntMap.set(gk, (groupExactCntMap.get(gk) || 0) + 1);
+        if (!isCoveredByPhrase(phraseMap, ex.camp, ex.ag, ex.kwNorm)) {
+          exactAddTotal += (ex.cost || 0);
+          groupExactAddMap.set(gk, (groupExactAddMap.get(gk) || 0) + (ex.cost || 0));
+        }
+      }
+
+      const phraseNetTotal = calcNetCostForSelection(selPhrase);
+      const groupSaveMap = new Map();
+      for (const g of state.groups) {
+        const gk = `${g.camp}|||${g.ag}`;
+        const pList = groupPhraseMap.get(gk) || [];
+        const pNet = pList.length ? calcNetCostForSelection(pList) : 0;
+        const eAdd = groupExactAddMap.get(gk) || 0;
+        groupSaveMap.set(gk, {
+          saveCost: pNet + eAdd,
+          phraseCnt: pList.length,
+          exactCnt: groupExactCntMap.get(gk) || 0
+        });
+      }
+
+      return {
+        selPhrase, selExact,
+        phraseNetTotal, exactAddTotal,
+        totalSave: phraseNetTotal + exactAddTotal,
+        groupSaveMap
+      };
+    }
+
     function renderKPIs() {
       const hasData = state.groups.length > 0;
       document.getElementById("emptySummaryState").classList.toggle("hidden", hasData);
@@ -1428,9 +1475,11 @@
         document.getElementById("kpiNoncCost").textContent = "-";
         document.getElementById("kpiNoncShare").textContent = "0.0%";
         document.getElementById("kpiNoncBar").style.width = "0%";
+        const nr = document.getElementById("kpiNoncRemain"); if (nr) nr.textContent = "제외 후 잔여 -";
         document.getElementById("kpiSaveCost").textContent = "-";
         document.getElementById("kpiSaveShare").textContent = "비전환 대비 0.0%";
         document.getElementById("kpiSaveBar").style.width = "0%";
+        const sb = document.getElementById("kpiSaveBreakdown"); if (sb) sb.textContent = "구문 0개 · 일치 0개 선택";
         document.getElementById("kpiCollision").textContent = "-";
         const bp = document.getElementById("tabBadgePhrase");
         const be = document.getElementById("tabBadgeExact");
@@ -1441,23 +1490,31 @@
 
       const totCost = state.groups.reduce((s, g) => s + g.totCost, 0);
       const noncCost = state.groups.reduce((s, g) => s + g.noncCost, 0);
-      const saveCost = state.groups.reduce((s, g) => s + g.saveCost, 0);
+      const live = getLiveSelectionSummary();
+      const saveCost = live.totalSave;
+      const remainNonc = Math.max(0, noncCost - saveCost);
       const noncRate = totCost > 0 ? noncCost / totCost : 0;
       const saveRate = noncCost > 0 ? saveCost / noncCost : 0;
 
       document.getElementById("kpiTotalCost").textContent = fmtNum(totCost) + "원";
-      document.getElementById("kpiGroupCount").textContent = `${state.groups.length}개 광고그룹 · 구문 후보 ${fmtNum(state.cands.length)}개`;
+      document.getElementById("kpiGroupCount").textContent = `${state.groups.length}개 광고그룹 · 구문 ${fmtNum(state.cands.length)} · 일치 ${fmtNum(state.exactCands.length)}`;
       document.getElementById("kpiNoncCost").textContent = fmtNum(noncCost) + "원";
       document.getElementById("kpiNoncShare").textContent = fmtPct(noncRate);
       document.getElementById("kpiNoncBar").style.width = `${Math.min(100, Math.round(noncRate * 100))}%`;
+      const nr = document.getElementById("kpiNoncRemain");
+      if (nr) nr.textContent = `제외 후 잔여 ${fmtNum(remainNonc)}원 (총비용의 ${fmtPct(totCost > 0 ? remainNonc / totCost : 0)})`;
+
       document.getElementById("kpiSaveCost").textContent = fmtNum(saveCost) + "원";
       document.getElementById("kpiSaveShare").textContent = `비전환 대비 ${fmtPct(saveRate)}`;
       document.getElementById("kpiSaveBar").style.width = `${Math.min(100, Math.round(saveRate * 100))}%`;
+      const sb = document.getElementById("kpiSaveBreakdown");
+      if (sb) sb.textContent = `구문 ${fmtNum(live.selPhrase.length)}개 (${fmtNum(live.phraseNetTotal)}원) + 일치 ${fmtNum(live.selExact.length)}개 (${fmtNum(live.exactAddTotal)}원)`;
+
       document.getElementById("kpiCollision").textContent = "0건";
       const bp = document.getElementById("tabBadgePhrase");
       const be = document.getElementById("tabBadgeExact");
-      if (bp) { bp.textContent = fmtNum(state.cands.length); bp.classList.toggle("hidden", !state.cands.length); }
-      if (be) { be.textContent = fmtNum(state.exactCands.length); be.classList.toggle("hidden", !state.exactCands.length); }
+      if (bp) { bp.textContent = fmtNum(live.selPhrase.length); bp.classList.toggle("hidden", !state.cands.length); }
+      if (be) { be.textContent = fmtNum(live.selExact.length); be.classList.toggle("hidden", !state.exactCands.length); }
     }
 
     function renderCharts() {
@@ -1466,14 +1523,21 @@
         if (state.catChart) { state.catChart.destroy(); state.catChart = null; }
         return;
       }
-      const top = state.groups.slice(0, 10);
+      const live = getLiveSelectionSummary();
+      const top = state.groups
+        .map(g => ({ ...g, liveSave: (live.groupSaveMap.get(`${g.camp}|||${g.ag}`) || {}).saveCost || 0 }))
+        .sort((a, b) => b.liveSave - a.liveSave || b.totCost - a.totCost)
+        .slice(0, 10);
       const ctx = document.getElementById("savingsChart").getContext("2d");
       if (state.chart) state.chart.destroy();
       state.chart = new Chart(ctx, {
         type: "bar",
         data: {
-          labels: top.map(g => g.ag.length > 14 ? g.ag.slice(0, 14) + "…" : g.ag),
-          datasets: [{ data: top.map(g => g.saveCost), backgroundColor: "#3b82f6", hoverBackgroundColor: "#2563eb", borderRadius: 8, maxBarThickness: 20 }]
+          labels: top.map(g => {
+            const lbl = g.ag.length <= 6 ? `${g.camp.slice(0, 10)} / ${g.ag}` : g.ag;
+            return lbl.length > 18 ? lbl.slice(0, 18) + "…" : lbl;
+          }),
+          datasets: [{ data: top.map(g => g.liveSave), backgroundColor: "#3182f6", hoverBackgroundColor: "#1b64da", borderRadius: 8, maxBarThickness: 20 }]
         },
         options: {
           indexAxis: "y", responsive: true, maintainAspectRatio: false,
@@ -1486,7 +1550,8 @@
       });
 
       const catTotals = {};
-      for (const c of state.cands) catTotals[c.cat] = (catTotals[c.cat] || 0) + c.cost;
+      for (const c of live.selPhrase) catTotals[c.cat] = (catTotals[c.cat] || 0) + c.cost;
+      if (live.exactAddTotal > 0) catTotals["일치 제외"] = (catTotals["일치 제외"] || 0) + live.exactAddTotal;
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       const catCtx = document.getElementById("categoryChart").getContext("2d");
       if (state.catChart) state.catChart.destroy();
@@ -1508,11 +1573,18 @@
 
     function renderSummaryTable() {
       const q = document.getElementById("summarySearch").value.trim().toLowerCase();
-      const filtered = state.groups.filter(g => !q || g.camp.toLowerCase().includes(q) || g.ag.toLowerCase().includes(q)).sort((a, b) => {
-        const av = state.sortKey === "saveRate" ? (a.noncCost > 0 ? a.saveCost / a.noncCost : 0) : (a[state.sortKey] || 0);
-        const bv = state.sortKey === "saveRate" ? (b.noncCost > 0 ? b.saveCost / b.noncCost : 0) : (b[state.sortKey] || 0);
-        return (av - bv) * state.sortDir;
-      });
+      const live = getLiveSelectionSummary();
+      const filtered = state.groups
+        .filter(g => !q || g.camp.toLowerCase().includes(q) || g.ag.toLowerCase().includes(q))
+        .map(g => {
+          const st = live.groupSaveMap.get(`${g.camp}|||${g.ag}`) || { saveCost: 0, phraseCnt: 0, exactCnt: 0 };
+          return { ...g, saveCost: st.saveCost, candCnt: st.phraseCnt + st.exactCnt };
+        })
+        .sort((a, b) => {
+          const av = state.sortKey === "saveRate" ? (a.noncCost > 0 ? a.saveCost / a.noncCost : 0) : (a[state.sortKey] || 0);
+          const bv = state.sortKey === "saveRate" ? (b.noncCost > 0 ? b.saveCost / b.noncCost : 0) : (b[state.sortKey] || 0);
+          return (av - bv) * state.sortDir;
+        });
       const tbody = document.getElementById("summaryTbody");
       tbody.innerHTML = filtered.map(g => {
         const gkey = `${g.camp}|||${g.ag}`;
@@ -1631,6 +1703,7 @@
       const preview = document.getElementById("copyPreviewBox");
       if (preview) preview.value = uniqueTokens.join("\n");
       updateDoneProgress();
+      renderKPIs();
     }
 
     function collisionBadgeHtml(c, globalIdx) {
@@ -2156,6 +2229,7 @@
 
       const uniqKws = [...new Set(selected.map(x => x.kw))];
       document.getElementById("exactCopyPreviewBox").value = uniqKws.join("\n");
+      renderKPIs();
     }
 
     function renderExactCandidates() {
@@ -2347,6 +2421,7 @@
       document.getElementById("tab-exact").classList.toggle("hidden", name !== "exact");
       document.getElementById("tab-oneclick").classList.toggle("hidden", name !== "oneclick");
       document.getElementById("tab-dictionary").classList.toggle("hidden", name !== "dictionary");
+      if (name === "summary") { renderKPIs(); renderCharts(); renderSummaryTable(); }
       if (name === "exact") renderExactCandidates();
       if (name === "oneclick") renderOneClick();
     }
