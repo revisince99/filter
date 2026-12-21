@@ -368,6 +368,10 @@
             <button id="selectSafeOnlyBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e7f7ef] text-[#0a7d4f] hover:bg-emerald-100 cursor-pointer transition">전그룹 안전만</button>
             <button id="selectHighCostBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e8f3ff] text-[#1b64da] hover:bg-blue-100 cursor-pointer transition">1만원 이상만</button>
             <button id="toggleAllBtn" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition">전체 선택/해제</button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold rounded-lg border border-[#3182f6]/30 bg-[#e8f3ff]/60 text-[#1b64da] cursor-pointer hover:bg-[#e8f3ff] transition select-none">
+              <input id="candSelectedOnly" type="checkbox" class="w-3.5 h-3.5 rounded accent-[#3182f6] cursor-pointer" />
+              <span>선택한 항목만 보기</span>
+            </label>
             <button id="togglePhraseToolsBtn" type="button" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg border border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] cursor-pointer transition">미리보기 · 충돌검증 ▾</button>
             <span id="dedupeInfoBadge" class="hidden px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-indigo-50 text-indigo-700"></span>
           </div>
@@ -492,6 +496,10 @@
             <button id="exactSelectSafeBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e7f7ef] text-[#0a7d4f] hover:bg-emerald-100 cursor-pointer transition">전그룹 안전만</button>
             <button id="exactSelectHighBtn" class="px-3 py-1.5 text-[11.5px] font-semibold rounded-lg bg-[#e8f3ff] text-[#1b64da] hover:bg-blue-100 cursor-pointer transition">5천원 이상만</button>
             <button id="exactToggleAllBtn" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer transition">전체 선택/해제</button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] font-semibold rounded-lg border border-[#3182f6]/30 bg-[#e8f3ff]/60 text-[#1b64da] cursor-pointer hover:bg-[#e8f3ff] transition select-none">
+              <input id="exactSelectedOnly" type="checkbox" class="w-3.5 h-3.5 rounded accent-[#3182f6] cursor-pointer" />
+              <span>선택한 항목만 보기</span>
+            </label>
             <button id="toggleExactPreviewBtn" type="button" class="px-3 py-1.5 text-[11.5px] font-medium rounded-lg border border-[#e5e8eb] text-[#4e5968] hover:bg-[#f2f4f6] cursor-pointer transition">복사 미리보기 ▾</button>
           </div>
 
@@ -1656,7 +1664,9 @@
       const gk = document.getElementById("groupSelect").value;
       const cat = document.getElementById("catFilter").value;
       const q = document.getElementById("candSearch").value.trim().toLowerCase();
+      const selOnly = document.getElementById("candSelectedOnly")?.checked === true;
       return state.cands.filter(c => {
+        if (selOnly && !c.selected) return false;
         if (gk !== "ALL" && `${c.camp}|||${c.ag}` !== gk) return false;
         if (cat !== "ALL" && c.cat !== cat) return false;
         if (q && !c.token.toLowerCase().includes(q) && !c.sample.toLowerCase().includes(q)) return false;
@@ -1718,6 +1728,7 @@
       container.querySelectorAll(".cand-check").forEach(cb => {
         cb.addEventListener("change", () => {
           state.cands[Number(cb.dataset.idx)].selected = cb.checked;
+          if (document.getElementById("candSelectedOnly")?.checked) { renderCandidates(); return; }
           updateSelectedTotals();
           // Sync group & campaign subtotals without full DOM rebuild
           const agCard = cb.closest(".ag-card");
@@ -2199,9 +2210,11 @@
       const minClk = Number(document.getElementById("exactMinClk")?.value || 1);
       const q = (document.getElementById("exactSearch")?.value || "").trim().toLowerCase();
       const uncoveredOnly = document.getElementById("exactUncoveredOnly")?.checked !== false;
+      const selOnly = document.getElementById("exactSelectedOnly")?.checked === true;
       const phraseMap = getSelectedPhraseTokenMap();
 
       return state.exactCands.filter(ex => {
+        if (selOnly && !ex.selected) return false;
         if (gk !== "ALL" && `${ex.camp}|||${ex.ag}` !== gk) return false;
         if (reason !== "ALL" && ex.reason !== reason) return false;
         if (ex.cost < minCost || ex.clk < minClk) return false;
@@ -2750,7 +2763,8 @@
       }
       renderExactCandidates();
     });
-    ["exactReasonFilter", "exactUncoveredOnly"].forEach(id => {
+    document.getElementById("candSelectedOnly")?.addEventListener("change", renderCandidates);
+    ["exactReasonFilter", "exactUncoveredOnly", "exactSelectedOnly"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderExactCandidates);
     });
     ["exactMinCost", "exactMinClk", "exactSearch"].forEach(id => {
