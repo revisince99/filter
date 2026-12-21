@@ -1139,6 +1139,7 @@
           if (!headerInfo) return showToast("검색어/캠페인/광고그룹 컬럼을 찾을 수 없습니다.");
 
           const h = headerInfo.headers;
+          const iCampType = findCol(h, ["캠페인유형", "캠페인타입", "캠페인유형명", "광고유형"], ["캠페인유형", "광고유형"], []);
           const iCamp = findCol(h, ["캠페인", "캠페인명", "캠페인이름"], ["캠페인"], ["유형", "타입", "type", "id", "번호", "상태", "목적"]);
           const iAg = findCol(h, ["광고그룹", "광고그룹명", "광고그룹이름", "그룹", "그룹명"], ["광고그룹", "그룹"], ["유형", "타입", "type", "id", "번호", "상태"]);
           const iKw = findCol(h, ["검색어", "연관검색어", "키워드", "검색키워드"], ["검색어", "키워드"], ["유형", "타입", "id", "상태", "제외", "매칭"]);
@@ -1148,9 +1149,31 @@
           const iConv = findCol(h, ["구매완료전환수", "총전환수", "전환수"], ["구매완료전환수", "전환수"], ["률", "율", "매출", "비용", "단가", "금액"]);
           const iRev = findCol(h, ["구매완료전환매출액(원)", "구매완료전환매출액", "총전환매출액(원)", "전환매출액(원)", "전환매출액", "매출액(원)", "매출액"], ["전환매출", "매출액", "매출"], ["수익률", "roas", "비율", "률", "율"]);
 
+          let hasShoppingType = false;
+          if (iCampType >= 0) {
+            for (let r = headerInfo.headerIdx + 1; r < bestRows.length; r++) {
+              const ct = String(bestRows[r][iCampType] || "").trim().toLowerCase();
+              if (ct.includes("쇼핑") || ct.includes("shopping")) { hasShoppingType = true; break; }
+            }
+          }
+
           const parsed = [];
+          let filteredOutCount = 0;
+          const filteredTypes = new Set();
           for (let r = headerInfo.headerIdx + 1; r < bestRows.length; r++) {
             const row = bestRows[r];
+            if (iCampType >= 0) {
+              const ctRaw = String(row[iCampType] || "").trim();
+              const ctLow = ctRaw.toLowerCase().replace(/\s+/g, "");
+              const isPowerlinkOrNonShop = hasShoppingType
+                ? (ctRaw !== "" && !ctLow.includes("쇼핑") && !ctLow.includes("shopping"))
+                : (ctLow.includes("파워링크") || ctLow.includes("powerlink") || ctLow.includes("웹사이트") || ctLow.includes("브랜드검색") || ctLow.includes("파워컨텐츠") || ctLow.includes("플레이스"));
+              if (isPowerlinkOrNonShop) {
+                filteredOutCount++;
+                if (ctRaw) filteredTypes.add(ctRaw);
+                continue;
+              }
+            }
             const kw = String(row[iKw] || "").trim();
             if (!kw || kw === "기타 키워드" || kw === "합계" || kw === "총합계") continue;
             const camp = iCamp >= 0 ? String(row[iCamp] || "").trim() : "전체";
@@ -1167,15 +1190,18 @@
               rev: iRev >= 0 ? parseNum(row[iRev]) : 0
             });
           }
-          if (!parsed.length) return showToast("유효한 검색어 데이터가 없습니다.");
+          if (!parsed.length) {
+            return showToast(filteredOutCount > 0 ? "쇼핑검색 데이터가 없습니다 (파워링크 등 타 유형만 포함됨)." : "유효한 검색어 데이터가 없습니다.");
+          }
 
           state.isDemo = false;
           state.rawRows = parsed;
+          const filterNote = filteredOutCount > 0 ? ` · ${[...filteredTypes].slice(0, 3).join("/")} 등 ${fmtNum(filteredOutCount)}행 자동 제외` : "";
           const st = document.getElementById("uploadStatus");
-          st.textContent = `불러오기 완료: ${file.name} (${bestSheet}, ${fmtNum(parsed.length)}행)` + (headerInfo.title ? ` — ${headerInfo.title}` : "");
+          st.textContent = `불러오기 완료: ${file.name} (쇼핑검색 ${fmtNum(parsed.length)}행${filterNote})` + (headerInfo.title ? ` — ${headerInfo.title}` : "");
           st.classList.remove("hidden");
           document.getElementById("clearDataBtn").classList.remove("hidden");
-          document.getElementById("dataBadge").textContent = `${file.name} · ${fmtNum(parsed.length)}행`;
+          document.getElementById("dataBadge").textContent = `${file.name} · 쇼핑검색 ${fmtNum(parsed.length)}행`;
 
           runAnalysis();
           showToast("전체 파일 분석 완료!");
@@ -2292,8 +2318,12 @@
       if (!state.groups.length) return showToast("먼저 검색어 보고서 파일을 업로드해 주세요.");
       const selectedCands = state.cands.filter(c => c.selected);
       const phraseMap = getSelectedPhraseTokenMap();
-      const selectedExacts = state.exactCands.filter(ex => ex.selected);
-      if (!selectedCands.length && !selectedExacts.length) return showToast("엑셀로 내보낼 선택된 구문/일치 제외 키워드가 없습니다.");
+      const uncoveredOnly = document.getElementById("exactUncoveredOnly")?.checked !== false;
+      const selectedExacts = state.exactCands.filter(ex => ex.selected && (!uncoveredOnly || !isCoveredByPhrase(phraseMap, ex.camp, ex.ag, ex.kwNorm)));
+
+      if (!selectedCands.length && !selectedExacts.length) {
+        return showToast("엑셀로 내보낼 선택된 구문/일치 제외 키워드가 없습니다.");
+      }
 
       const wb = XLSX.utils.book_new();
 
@@ -2311,8 +2341,8 @@
         exMap.get(gk).list.push(ex);
       }
 
-      // Sheet 1: 구문_캠페인그룹별
-      const bulkRows = [...cgMap.values()].map(item => {
+      // Tab 1: 구문 제외 (선택한 구문 키워드만 캠페인·그룹별 정리)
+      const phraseBulkRows = [...cgMap.values()].map(item => {
         item.list.sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
         const gk = `${item.camp}|||${item.ag}`;
         const exCnt = exMap.has(gk) ? exMap.get(gk).list.length : 0;
@@ -2325,8 +2355,8 @@
         return {
           "캠페인": item.camp,
           "광고그룹": item.ag,
-          "구문 선택 수": item.list.length,
-          "구문+일치 합계(70한도)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
+          "선택 구문 수": item.list.length,
+          "70개 한도(구문+일치)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
           "단순 합산 비용(원)": grossCost,
           "중복제거 실절감액(원)": netCost,
           "구문 제외 키워드 (줄바꿈 복사용)": capped.map(x => x.token).join("\n"),
@@ -2335,11 +2365,11 @@
         };
       }).sort((a, b) => a["캠페인"].localeCompare(b["캠페인"], "ko") || b["중복제거 실절감액(원)"] - a["중복제거 실절감액(원)"]);
 
-      const wsBulk = XLSX.utils.json_to_sheet(bulkRows.length ? bulkRows : [{ "안내": "선택된 구문 제외 키워드가 없습니다." }]);
-      autoFitCols(wsBulk, bulkRows.length ? bulkRows : [{ "안내": "선택된 구문 제외 키워드가 없습니다." }], 12, 46);
-      XLSX.utils.book_append_sheet(wb, wsBulk, "구문_캠페인그룹별");
+      const wsPhrase = XLSX.utils.json_to_sheet(phraseBulkRows.length ? phraseBulkRows : [{ "안내": "대시보드에서 선택된 구문 제외 키워드가 없습니다." }]);
+      autoFitCols(wsPhrase, phraseBulkRows.length ? phraseBulkRows : [{ "안내": "대시보드에서 선택된 구문 제외 키워드가 없습니다." }], 12, 46);
+      XLSX.utils.book_append_sheet(wb, wsPhrase, "구문 제외");
 
-      // Sheet 2: 일치_캠페인그룹별
+      // Tab 2: 일치 제외 (선택한 일치 키워드만 캠페인·그룹별 정리)
       const exactBulkRows = [...exMap.values()].map(item => {
         item.list.sort((a, b) => b.cost - a.cost || b.clk - a.clk);
         const gk = `${item.camp}|||${item.ag}`;
@@ -2353,8 +2383,8 @@
         return {
           "캠페인": item.camp,
           "광고그룹": item.ag,
-          "일치 선택 수": item.list.length,
-          "구문+일치 합계(70한도)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
+          "선택 일치 수": item.list.length,
+          "70개 한도(구문+일치)": totCnt > 70 ? `초과 (${totCnt}/70)` : `정상 (${totCnt}/70)`,
           "일치 제외 절감액(원)": totalCost,
           "일치 제외 키워드 (줄바꿈 복사용)": capped.map(x => x.kw).join("\n"),
           "일치 제외 키워드 (쉼표 구분)": capped.map(x => x.kw).join(", "),
@@ -2362,149 +2392,63 @@
         };
       }).sort((a, b) => a["캠페인"].localeCompare(b["캠페인"], "ko") || b["일치 제외 절감액(원)"] - a["일치 제외 절감액(원)"]);
 
-      const wsExactBulk = XLSX.utils.json_to_sheet(exactBulkRows.length ? exactBulkRows : [{ "안내": "선택된 일치 제외 키워드가 없습니다." }]);
-      autoFitCols(wsExactBulk, exactBulkRows.length ? exactBulkRows : [{ "안내": "선택된 일치 제외 키워드가 없습니다." }], 12, 46);
-      XLSX.utils.book_append_sheet(wb, wsExactBulk, "일치_캠페인그룹별");
+      const wsExact = XLSX.utils.json_to_sheet(exactBulkRows.length ? exactBulkRows : [{ "안내": "대시보드에서 선택된 일치 제외 키워드가 없습니다." }]);
+      autoFitCols(wsExact, exactBulkRows.length ? exactBulkRows : [{ "안내": "대시보드에서 선택된 일치 제외 키워드가 없습니다." }], 12, 46);
+      XLSX.utils.book_append_sheet(wb, wsExact, "일치 제외");
 
-      // Sheet 3: 통합_세로형_상세목록 (구문 + 일치)
-      const verticalRows = [];
-      const allGroupKeys = new Set([...cgMap.keys(), ...exMap.keys()]);
-      const sortedGroupEntries = [...allGroupKeys].map(gk => {
-        const [camp, ag] = gk.split("|||");
-        return { gk, camp, ag };
-      }).sort((a, b) => a.camp.localeCompare(b.camp, "ko") || a.ag.localeCompare(b.ag, "ko"));
-
-      for (const { gk } of sortedGroupEntries) {
-        let rank = 0;
-        if (cgMap.has(gk)) {
-          const pList = cgMap.get(gk).list.slice().sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
-          pList.forEach(c => {
-            rank++;
-            verticalRows.push({
+      // Tab 3: 구문 상세 (선택된 구문 키워드만 1행 1키워드)
+      if (selectedCands.length > 0) {
+        const phraseDetailRows = [];
+        for (const item of [...cgMap.values()].sort((a, b) => a.camp.localeCompare(b.camp, "ko") || a.ag.localeCompare(b.ag, "ko"))) {
+          item.list.sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
+          item.list.forEach((c, idx) => {
+            phraseDetailRows.push({
               "캠페인": c.camp,
               "광고그룹": c.ag,
-              "그룹내 순번": rank,
-              "제외유형": "구문",
-              "제외 키워드": c.token,
-              "분류/사유": c.cat,
-              "한도 여부": rank <= 70 ? "등록대상" : "70개초과",
-              "타그룹 충돌 건수": c.otherHit || 0,
-              "타그룹 충돌 매출(원)": c.otherRev || 0,
-              "매칭 수 / 클릭": `${c.matchCnt || 0}건 / ${c.clicks || 0}클릭`,
+              "순번": idx + 1,
+              "구문 제외 키워드": c.token,
+              "유형": c.cat,
+              "매칭 건수": c.matchCnt || 0,
+              "클릭수": c.clicks || 0,
               "매칭 비용(원)": c.cost || 0,
+              "타그룹 충돌 건수": c.otherHit || 0,
               "대표 검색어 예시": c.sample || ""
             });
           });
         }
-        if (exMap.has(gk)) {
-          const eList = exMap.get(gk).list.slice().sort((a, b) => b.cost - a.cost || b.clk - a.clk);
-          eList.forEach(ex => {
-            rank++;
-            verticalRows.push({
+        const wsPhraseDet = XLSX.utils.json_to_sheet(phraseDetailRows);
+        autoFitCols(wsPhraseDet, phraseDetailRows, 10, 42);
+        XLSX.utils.book_append_sheet(wb, wsPhraseDet, "구문 상세");
+      }
+
+      // Tab 4: 일치 상세 (선택된 일치 키워드만 1행 1키워드)
+      if (selectedExacts.length > 0) {
+        const exactDetailRows = [];
+        for (const item of [...exMap.values()].sort((a, b) => a.camp.localeCompare(b.camp, "ko") || a.ag.localeCompare(b.ag, "ko"))) {
+          item.list.sort((a, b) => b.cost - a.cost || b.clk - a.clk);
+          item.list.forEach((ex, idx) => {
+            exactDetailRows.push({
               "캠페인": ex.camp,
               "광고그룹": ex.ag,
-              "그룹내 순번": rank,
-              "제외유형": "일치",
-              "제외 키워드": ex.kw,
-              "분류/사유": ex.reason,
-              "한도 여부": rank <= 70 ? "등록대상" : "70개초과",
-              "타그룹 충돌 건수": ex.otherHit || 0,
-              "타그룹 충돌 매출(원)": ex.otherRev || 0,
-              "매칭 수 / 클릭": `1건 / ${ex.clk || 0}클릭`,
-              "매칭 비용(원)": ex.cost || 0,
-              "대표 검색어 예시": isCoveredByPhrase(phraseMap, ex.camp, ex.ag, ex.kwNorm) ? "(구문 제외와 중복)" : ex.kw
+              "순번": idx + 1,
+              "일치 제외 키워드": ex.kw,
+              "추천 사유": ex.reason,
+              "클릭수": ex.clk || 0,
+              "평균 CPC(원)": ex.cpc || 0,
+              "총비용(원)": ex.cost || 0,
+              "타그룹 충돌 건수": ex.otherHit || 0
             });
           });
         }
+        const wsExactDet = XLSX.utils.json_to_sheet(exactDetailRows);
+        autoFitCols(wsExactDet, exactDetailRows, 10, 42);
+        XLSX.utils.book_append_sheet(wb, wsExactDet, "일치 상세");
       }
-      const wsVert = XLSX.utils.json_to_sheet(verticalRows);
-      autoFitCols(wsVert, verticalRows, 10, 42);
-      XLSX.utils.book_append_sheet(wb, wsVert, "통합_세로형_상세목록");
-
-      // Sheet 4: 캠페인별 요약
-      const campAgg = new Map();
-      for (const g of state.groups) {
-        if (!campAgg.has(g.camp)) {
-          campAgg.set(g.camp, { camp: g.camp, agCnt: 0, pCnt: 0, eCnt: 0, totCost: 0, noncCost: 0, pNetCost: 0, eCost: 0, convCnt: 0, rev: 0 });
-        }
-        const ca = campAgg.get(g.camp);
-        ca.agCnt += 1;
-        ca.totCost += g.totCost || 0;
-        ca.noncCost += g.noncCost || 0;
-        ca.convCnt += g.convCnt || 0;
-        ca.rev += g.rev || 0;
-        const gk = `${g.camp}|||${g.ag}`;
-        if (cgMap.has(gk)) {
-          const list = cgMap.get(gk).list;
-          ca.pCnt += list.length;
-          ca.pNetCost += calcNetCostForSelection(list);
-        }
-        if (exMap.has(gk)) {
-          const eList = exMap.get(gk).list;
-          ca.eCnt += eList.length;
-          ca.eCost += eList.filter(x => !isCoveredByPhrase(phraseMap, x.camp, x.ag, x.kwNorm)).reduce((s, x) => s + (x.cost || 0), 0);
-        }
-      }
-      const campRows = [...campAgg.values()].sort((a, b) => (b.pNetCost + b.eCost) - (a.pNetCost + a.eCost)).map(ca => {
-        const totSave = ca.pNetCost + ca.eCost;
-        return {
-          "캠페인": ca.camp,
-          "광고그룹 수": ca.agCnt,
-          "구문 선택 수": ca.pCnt,
-          "일치 선택 수": ca.eCnt,
-          "전체 비용(원)": ca.totCost,
-          "비전환 비용(원)": ca.noncCost,
-          "구문 실절감액(원)": ca.pNetCost,
-          "일치 추가절감액(원)": ca.eCost,
-          "합산 절감기대액(원)": totSave,
-          "비전환 대비 절감률": ca.noncCost > 0 ? Number((totSave / ca.noncCost).toFixed(4)) : 0,
-          "전환수": ca.convCnt,
-          "전환매출액(원)": ca.rev
-        };
-      });
-      const wsCamp = XLSX.utils.json_to_sheet(campRows);
-      autoFitCols(wsCamp, campRows, 12, 36);
-      XLSX.utils.book_append_sheet(wb, wsCamp, "캠페인별 요약");
-
-      // Sheet 5: 광고그룹별 전체 요약
-      const groupRows = state.groups.map(g => {
-        const gk = `${g.camp}|||${g.ag}`;
-        const selList = cgMap.has(gk) ? cgMap.get(gk).list : [];
-        const selNet = selList.length ? calcNetCostForSelection(selList) : 0;
-        const exList = exMap.has(gk) ? exMap.get(gk).list : [];
-        const exNet = exList.filter(x => !isCoveredByPhrase(phraseMap, x.camp, x.ag, x.kwNorm)).reduce((s, x) => s + (x.cost || 0), 0);
-        const totSave = selNet + exNet;
-        return {
-          "캠페인": g.camp, "광고그룹": g.ag, "전체 키워드": g.totKw, "전환 키워드": g.convKw,
-          "비전환 키워드": g.noncKw, "총비용(원)": g.totCost, "비전환 비용(원)": g.noncCost,
-          "구매완료 전환수": g.convCnt, "전환매출액(원)": g.rev,
-          "구문 선택 수": selList.length, "일치 선택 수": exList.length,
-          "구문 실절감액(원)": selNet, "일치 추가절감액(원)": exNet,
-          "합산 절감액(원)": totSave,
-          "비전환 대비 절감률": Number((g.noncCost > 0 ? totSave / g.noncCost : 0).toFixed(4))
-        };
-      });
-      const wsGroup = XLSX.utils.json_to_sheet(groupRows);
-      autoFitCols(wsGroup, groupRows, 11, 36);
-      XLSX.utils.book_append_sheet(wb, wsGroup, "광고그룹별 요약");
-
-      // Sheet 6: 적용된 안전장치 및 보호어 기록
-      const guardRows = [
-        { "항목": "① 캠페인·그룹 핵심어 보호", "상태": state.protect.campName ? "활성" : "비활성", "내용": "각 그룹 캠페인/광고그룹명 포함 단어 자동 보호" },
-        { "항목": "② 브랜드·모델명 보호", "상태": state.protect.brandModel ? "활성" : "비활성", "내용": state.detectedBrands.join(", ") || "자동 감지 브랜드 및 영문+숫자 모델코드" },
-        { "항목": "③ 매출 상위 전환어 보호", "상태": state.protect.convCore ? "활성" : "비활성", "내용": "전환 3건↑ 또는 매출 20만원↑ 핵심 전환어 보호" },
-        { "항목": "④ 타그룹 전환 포함 전면 차단", "상태": state.protect.otherGroupStrict ? "활성" : "비활성", "내용": "타그룹 전환 1건 이상 포함 단어 전체 차단" },
-        { "항목": "포함 중복 후보 자동 제거", "상태": "적용됨", "내용": `같은 그룹 내 상위 중복 후보 ${state.dedupedCount || 0}건 자동 정리` },
-        { "항목": "사용자 지정 절대 보호어", "상태": `${state.customProtected.length}개`, "내용": state.customProtected.join(", ") || "-" }
-      ];
-      const wsGuard = XLSX.utils.json_to_sheet(guardRows);
-      autoFitCols(wsGuard, guardRows, 16, 56);
-      XLSX.utils.book_append_sheet(wb, wsGuard, "적용된 안전장치");
 
       const d = new Date();
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-      XLSX.writeFile(wb, `캠페인그룹별_구문일치_제외키워드_${stamp}.xlsx`);
-      showToast(`구문 ${selectedCands.length}개 · 일치 ${selectedExacts.length}개 엑셀 다운로드 완료`);
+      XLSX.writeFile(wb, `선택_구문일치_제외키워드_${stamp}.xlsx`);
+      showToast(`선택 항목 엑셀 다운로드 완료 (구문 ${selectedCands.length}개 · 일치 ${selectedExacts.length}개)`);
     }
 
     function renderAll() {
