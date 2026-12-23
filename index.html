@@ -186,11 +186,18 @@
             <button id="resetDoneBtn" class="text-[11px] text-[#8b95a1] hover:text-[#d92d20] cursor-pointer transition" title="완료 체크 초기화">초기화</button>
           </div>
 
-          <label class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg cursor-pointer">
+          <label class="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg cursor-pointer" title="기준 파일 (최근 90일 · 쇼핑검색/파워링크 자동 분리)">
             <svg class="w-3.5 h-3.5 text-[#3182f6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 15V4m0 0L8 8m4-4l4 4"/></svg>
-            <span>파일 열기</span>
+            <span>90일 파일</span>
             <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
           </label>
+          <div class="inline-flex items-center gap-1">
+            <label id="file30Label" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 cursor-pointer transition" title="비교 파일 (최근 30일 · 쇼핑검색/파워링크 동시 비교)">
+              <span id="file30BtnText">30일 비교</span>
+              <input id="file30Input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+            <button id="clear30Btn" type="button" class="hidden px-1.5 py-1.5 text-xs font-bold rounded-lg bg-[#ffecee] text-[#d92d20] hover:bg-rose-100 cursor-pointer" title="30일 비교 파일 해제">×</button>
+          </div>
           <button id="loadDemoBtn" class="btn-secondary px-3 py-1.5 text-xs rounded-lg cursor-pointer">샘플</button>
           <button id="clearDataBtn" class="hidden px-2.5 py-1.5 text-xs font-medium rounded-lg text-[#d92d20] bg-[#ffecee] hover:bg-rose-100 cursor-pointer transition">비우기</button>
           <button id="exportExcelBtn" class="btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs rounded-lg cursor-pointer shadow-sm">
@@ -231,6 +238,7 @@
   <main class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
     <!-- Compact Status Banner (visible only when data is loaded) -->
     <div id="uploadStatus" class="hidden flex items-center justify-between gap-3 text-xs font-medium text-[#0a7d4f] bg-[#e7f7ef] border border-[#0a7d4f]/15 rounded-xl px-4 py-2.5"></div>
+    <div id="shopCompareBanner" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium bg-violet-50/90 border border-violet-200/80 text-violet-900 rounded-xl px-4 py-2.5"></div>
 
     <!-- TAB 1: SUMMARY -->
     <section id="tab-summary" class="space-y-5">
@@ -318,9 +326,35 @@
         </div>
 
         <div class="card overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-[#e5e8eb] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="text-sm font-bold text-[#191f28]">캠페인 · 광고그룹별 집계</h3>
-            <input id="summarySearch" type="text" placeholder="캠페인 또는 광고그룹 검색" class="input-clean w-full sm:w-64 px-3.5 py-1.5 text-xs" />
+          <div class="px-5 py-4 border-b border-[#e5e8eb] space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h3 class="text-sm font-bold text-[#191f28]">캠페인 · 광고그룹별 입찰·제외 진단</h3>
+                <div class="inline-flex items-center gap-1.5 bg-[#e8f3ff]/80 border border-[#3182f6]/25 rounded-lg px-2.5 py-1">
+                  <span class="text-[11px] font-bold text-[#1b64da]">목표 ROAS</span>
+                  <input id="shopTargetRoas" type="number" value="300" step="50" min="50" class="w-16 bg-white border border-[#3182f6]/30 rounded px-1.5 py-0.5 text-xs font-bold text-right tabular text-[#191f28] focus:outline-none focus:border-[#3182f6]" />
+                  <span class="text-[11px] font-bold text-[#1b64da]">%</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="shop-roas-preset px-2 py-1 text-[11px] font-semibold rounded-md bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer" data-roas="200">200%</button>
+                  <button type="button" class="shop-roas-preset px-2 py-1 text-[11px] font-semibold rounded-md bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer" data-roas="300">300%</button>
+                  <button type="button" class="shop-roas-preset px-2 py-1 text-[11px] font-semibold rounded-md bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer" data-roas="400">400%</button>
+                  <button type="button" class="shop-roas-preset px-2 py-1 text-[11px] font-semibold rounded-md bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb] cursor-pointer" data-roas="500">500%</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="summarySearch" type="text" placeholder="캠페인 또는 광고그룹 검색" class="input-clean w-full sm:w-56 px-3.5 py-1.5 text-xs" />
+                <button id="exportShopDiagBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#191f28] text-white hover:bg-[#333d4b] cursor-pointer transition whitespace-nowrap">입찰 진단 엑셀</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-semibold text-[#8b95a1] mr-1">추천 액션 <span class="font-normal text-[#b0b8c1]">(복수 선택)</span>:</span>
+              <button type="button" class="shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#191f28] text-white" data-act="ALL">전체 <span class="shop-acnt ml-0.5 opacity-80">0</span></button>
+              <button type="button" class="shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-act="bid_up">입찰가 상향 ↑ <span class="shop-acnt ml-0.5 opacity-80">0</span></button>
+              <button type="button" class="shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-act="bid_down">입찰가 하향 ↓ <span class="shop-acnt ml-0.5 opacity-80">0</span></button>
+              <button type="button" class="shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-act="exclude_focus">제외 집중 <span class="shop-acnt ml-0.5 opacity-80">0</span></button>
+              <button type="button" class="shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-act="hold">유지·관찰 <span class="shop-acnt ml-0.5 opacity-80">0</span></button>
+            </div>
           </div>
           <div class="overflow-x-auto thin-scroll">
             <table class="min-w-full text-[13px]">
@@ -328,12 +362,13 @@
                 <tr>
                   <th class="px-5 py-3 text-left font-semibold">캠페인</th>
                   <th class="px-4 py-3 text-left font-semibold">광고그룹</th>
+                  <th class="px-3 py-3 text-center font-semibold">추천 액션</th>
+                  <th class="sort-th px-3 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="roas90">ROAS ↕</th>
                   <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="totCost">총비용 ↕</th>
                   <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="noncCost">비전환 비용 ↕</th>
-                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="candCnt">후보 수 ↕</th>
-                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="caughtCnt">포착 건수 ↕</th>
+                  <th class="sort-th px-3 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="candCnt">후보 수 ↕</th>
                   <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="saveCost">절감 기대액 ↓</th>
-                  <th class="sort-th px-4 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="saveRate">절감률 ↕</th>
+                  <th class="sort-th px-3 py-3 text-right font-semibold cursor-pointer hover:text-[#191f28] select-none" data-sort="saveRate">절감률 ↕</th>
                   <th class="px-3 py-3 text-center font-semibold">복사</th>
                   <th class="px-3 py-3 text-center font-semibold">완료</th>
                 </tr>
@@ -385,6 +420,7 @@
             <span id="doneProgressText" class="text-[11px] text-[#8b95a1] tabular hidden xl:inline">작업 완료 0 / 0개 그룹</span>
             <select id="candSortSelect" class="input-clean px-2.5 py-1 text-[11.5px] font-medium cursor-pointer">
               <option value="save">절감액 높은 순</option>
+              <option value="cost30">최근 30일 비용 높은 순</option>
               <option value="spend">광고비 많이 쓴 순</option>
               <option value="name">이름순 (가나다)</option>
             </select>
@@ -394,6 +430,14 @@
               <button id="viewTableBtn" class="view-pill px-3 py-1 text-[11.5px] rounded-md text-[#4e5968] cursor-pointer transition">표 보기</button>
             </div>
           </div>
+        </div>
+
+        <div id="candTrendBar" class="hidden flex items-center gap-1.5 flex-wrap pt-1 border-t border-[#f2f4f6]">
+          <span class="text-[11px] font-semibold text-[#8b95a1] mr-1">기간 추세 <span class="font-normal text-[#b0b8c1]">(복수 선택)</span>:</span>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#191f28] text-white" data-strend="ALL">전체</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="ongoing">진행형 누수 (90+30)</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="surge_30d">30일 급증 ↑</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="inactive_30d">30일 미노출 (한도절약)</button>
         </div>
 
         <!-- Collapsible Copy Preview & Collision Tester -->
@@ -515,11 +559,20 @@
             </label>
             <select id="exactSortSelect" class="input-clean px-2.5 py-1 text-[11.5px] font-medium cursor-pointer">
               <option value="save">절감액 높은 순</option>
+              <option value="cost30">최근 30일 비용 높은 순</option>
               <option value="spend">광고비 많이 쓴 순</option>
               <option value="name">이름순 (가나다)</option>
             </select>
             <button id="exactExpandAllBtn" class="btn-secondary px-3 py-1 text-[11.5px] rounded-lg cursor-pointer">모두 펼치기</button>
           </div>
+        </div>
+
+        <div id="exactTrendBar" class="hidden flex items-center gap-1.5 flex-wrap pt-1 border-t border-[#f2f4f6]">
+          <span class="text-[11px] font-semibold text-[#8b95a1] mr-1">기간 추세 <span class="font-normal text-[#b0b8c1]">(복수 선택)</span>:</span>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#191f28] text-white" data-strend="ALL">전체</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="ongoing">진행형 누수 (90+30)</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="surge_30d">30일 급증 ↑</button>
+          <button type="button" class="shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-strend="inactive_30d">30일 미노출 (한도절약)</button>
         </div>
 
         <div id="exactPreviewDrawer" class="hidden pt-3 border-t border-[#e5e8eb]">
@@ -887,12 +940,18 @@
           </div>
 
           <!-- Action Bucket Sub-Tabs -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#ffecee] text-[#d92d20]" data-bucket="bid_down">입찰가 하향 · OFF <span class="pl-bcnt ml-1 opacity-80">0</span></button>
-            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="bid_up">입찰가 상향 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
-            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_add">확장 → 키워드 추가 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
-            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_exclude">확장 → 제외 필터링 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
-            <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ALL">전체 액션 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#e8f3ff] text-[#1b64da]" data-bucket="bid_adjust">입찰가 조정 (상향·하향·OFF) <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+              <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_add">확장 → 키워드 추가 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+              <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ext_exclude">확장 → 제외 필터링 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+              <button type="button" class="pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition bg-[#f2f4f6] text-[#4e5968]" data-bucket="ALL">전체 액션 <span class="pl-bcnt ml-1 opacity-80">0</span></button>
+            </div>
+            <div id="plBidSubBar" class="flex items-center gap-1 bg-[#f2f4f6] p-0.5 rounded-lg">
+              <button type="button" class="pl-bidsub-btn px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition bg-white text-[#191f28] shadow-xs" data-bidsub="ALL">전체</button>
+              <button type="button" class="pl-bidsub-btn px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition text-[#4e5968]" data-bidsub="bid_down">하향·OFF <span id="plSubDownCnt" class="opacity-75">0</span></button>
+              <button type="button" class="pl-bidsub-btn px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition text-[#4e5968]" data-bidsub="bid_up">상향 <span id="plSubUpCnt" class="opacity-75">0</span></button>
+            </div>
           </div>
 
           <!-- 30D vs 90D Trend Filter Pills (shown when both 90d & 30d files loaded) -->
@@ -1054,6 +1113,13 @@
     const state = {
       isDemo: false,
       rawRows: null,
+      rawRows30: null,
+      shopFile30Name: "",
+      shopFile30Meta: "",
+      shopOverlapGroups: 0,
+      shopTargetRoas: 300,
+      shopActionFilters: [],
+      shopTrendFilters: [],
       groups: [],
       cands: [],
       noncLite: [],
@@ -1084,7 +1150,8 @@
       plTargetRoas: 300,
       plMinCost: 10000,
       plMinClk: 3,
-      plBucket: "bid_down",
+      plBucket: "bid_adjust",
+      plBidSubFilter: "ALL",
       plTrendFilters: [],
       plSelectedGroupKey: "ALL",
       plSortMode: "cost",
@@ -1470,6 +1537,115 @@
       reader.readAsArrayBuffer(file);
     }
 
+    function handle30DayFile(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          let wb;
+          if (file.name.toLowerCase().endsWith(".csv")) {
+            let text;
+            try { text = new TextDecoder("utf-8", { fatal: true }).decode(data); }
+            catch { text = new TextDecoder("euc-kr").decode(data); }
+            wb = XLSX.read(text, { type: "string" });
+          } else {
+            wb = XLSX.read(data, { type: "array" });
+          }
+          let bestRows = [], headerInfo = null;
+          for (const sn of wb.SheetNames) {
+            const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: "" });
+            const info = normalizeHeaderRow(aoa);
+            if (info && aoa.length > bestRows.length) { bestRows = aoa; headerInfo = info; }
+          }
+          if (!headerInfo) return showToast("30일 파일에서 검색어/캠페인/광고그룹 컬럼을 찾지 못했습니다.");
+
+          const h = headerInfo.headers;
+          const iCampType = findCol(h, ["캠페인유형", "캠페인타입", "캠페인유형명", "광고유형"], ["캠페인유형", "광고유형"], []);
+          const iMatchType = findCol(h, ["검색유형", "매칭유형", "확장검색", "검색어유형"], ["검색유형", "매칭유형", "확장"], []);
+          const iCamp = findCol(h, ["캠페인", "캠페인명", "캠페인이름"], ["캠페인"], ["유형", "타입", "type", "id", "번호", "상태", "목적"]);
+          const iAg = findCol(h, ["광고그룹", "광고그룹명", "광고그룹이름", "그룹", "그룹명"], ["광고그룹", "그룹"], ["유형", "타입", "type", "id", "번호", "상태"]);
+          const iKw = findCol(h, ["검색어", "연관검색어", "키워드", "검색키워드"], ["검색어", "키워드"], ["유형", "타입", "id", "상태", "제외", "매칭"]);
+          const iImpr = findCol(h, ["노출수", "노출"], ["노출"], ["순위", "평균", "비율", "점유"]);
+          const iClk = findCol(h, ["클릭수", "클릭"], ["클릭"], ["률", "율", "비용", "단가", "cpc", "평균"]);
+          const iCost = findCol(h, ["총비용(vat포함,원)", "총비용(원)", "총비용", "비용(원)", "비용", "광고비"], ["총비용", "광고비", "비용"], ["평균", "단가", "전환당", "클릭당", "cpc", "cpa"]);
+          const iConv = findCol(h, ["구매완료전환수", "총전환수", "전환수"], ["구매완료전환수", "전환수"], ["률", "율", "매출", "비용", "단가", "금액"]);
+          const iRev = findCol(h, ["구매완료전환매출액(원)", "구매완료전환매출액", "총전환매출액(원)", "전환매출액(원)", "전환매출액", "매출액(원)", "매출액"], ["전환매출", "매출액", "매출"], ["수익률", "roas", "비율", "률", "율"]);
+
+          let hasShopType = false;
+          if (iCampType >= 0) {
+            for (let r = headerInfo.headerIdx + 1; r < bestRows.length; r++) {
+              const ct = String(bestRows[r][iCampType] || "").trim().toLowerCase();
+              if (ct.includes("쇼핑") || ct.includes("shopping")) { hasShopType = true; break; }
+            }
+          }
+
+          const shop30 = [], pl30 = [];
+          for (let r = headerInfo.headerIdx + 1; r < bestRows.length; r++) {
+            const row = bestRows[r];
+            const kw = String(row[iKw] || "").trim();
+            if (!kw || kw === "기타 키워드" || kw === "합계" || kw === "총합계") continue;
+            const camp = iCamp >= 0 ? String(row[iCamp] || "").trim() : "전체";
+            const ag = iAg >= 0 ? String(row[iAg] || "").trim() : "전체";
+            if (!camp || camp === "합계" || camp === "총합계") continue;
+            const rec = {
+              camp, ag: ag || "전체", kw, kwNorm: kw.toLowerCase().replace(/\s+/g, ""),
+              matchType: iMatchType >= 0 ? String(row[iMatchType] || "").trim() : "일치",
+              impr: iImpr >= 0 ? parseNum(row[iImpr]) : 0,
+              clk: iClk >= 0 ? parseNum(row[iClk]) : 0,
+              cost: iCost >= 0 ? parseNum(row[iCost]) : 0,
+              conv: iConv >= 0 ? parseNum(row[iConv]) : 0,
+              rev: iRev >= 0 ? parseNum(row[iRev]) : 0
+            };
+            if (iCampType >= 0) {
+              const ctLow = String(row[iCampType] || "").trim().toLowerCase().replace(/\s+/g, "");
+              if (ctLow.includes("파워링크") || ctLow.includes("powerlink") || ctLow.includes("웹사이트")) {
+                pl30.push(rec);
+                continue;
+              }
+              if (hasShopType && ctLow && !ctLow.includes("쇼핑") && !ctLow.includes("shopping")) continue;
+            }
+            shop30.push(rec);
+          }
+
+          if (!shop30.length && !pl30.length) return showToast("30일 비교 파일에서 유효한 데이터를 찾지 못했습니다.");
+          if (shop30.length) {
+            state.rawRows30 = shop30;
+            state.shopFile30Name = file.name;
+            state.shopFile30Meta = headerInfo.title || "";
+          }
+          if (pl30.length) {
+            state.powerlink30Rows = pl30;
+            state.plFile30Name = file.name;
+            state.plFile30Meta = headerInfo.title || "";
+          }
+          updateHeader30UI();
+          if (state.rawRows && shop30.length) runAnalysis();
+          if (pl30.length) analyzePowerlink();
+          renderAll();
+          const msgParts = [];
+          if (shop30.length) msgParts.push(`쇼핑검색 ${fmtNum(shop30.length)}행`);
+          if (pl30.length) msgParts.push(`파워링크 ${fmtNum(pl30.length)}행`);
+          showToast(`30일 비교 파일 연동 완료 (${msgParts.join(" · ")})`);
+        } catch (err) {
+          console.error(err);
+          showToast("30일 비교 파일을 읽는 중 오류가 발생했습니다.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function updateHeader30UI() {
+      const has30 = Boolean((state.rawRows30 && state.rawRows30.length) || (state.powerlink30Rows && state.powerlink30Rows.length));
+      const txt = document.getElementById("file30BtnText");
+      const clr = document.getElementById("clear30Btn");
+      const lbl = document.getElementById("file30Label");
+      if (txt) txt.textContent = has30 ? `30일 비교 ✓` : "30일 비교";
+      if (clr) clr.classList.toggle("hidden", !has30);
+      if (lbl) lbl.className = has30
+        ? "inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 text-white hover:bg-violet-700 cursor-pointer transition"
+        : "inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 cursor-pointer transition";
+    }
+
     function runAnalysis() {
       if (!state.rawRows) return renderAll();
       const rows = state.rawRows;
@@ -1628,13 +1804,102 @@
 
         const totCost = Math.round(gRows.reduce((s, x) => s + x.cost, 0));
         const noncCost = Math.round(noncRows.reduce((s, x) => s + x.cost, 0));
+        const rev90Val = Math.round(convRows.reduce((s, x) => s + x.rev, 0));
+        const clk90Val = gRows.reduce((s, x) => s + (x.clk || 0), 0);
         groups.push({
           camp, ag, totKw: gRows.length, convKw: convRows.length, noncKw: noncRows.length,
-          totCost, noncCost, convCnt: convRows.reduce((s, x) => s + x.conv, 0),
-          rev: Math.round(convRows.reduce((s, x) => s + x.rev, 0)),
+          totCost, noncCost, clk: clk90Val, convCnt: convRows.reduce((s, x) => s + x.conv, 0),
+          rev: rev90Val, roas90: totCost > 0 ? (rev90Val / totCost) * 100 : 0,
+          totCost30: 0, noncCost30: 0, clk30: 0, conv30: 0, rev30: 0, roas30: 0, roasDelta: 0, has30: false,
           candCnt: dedupedCands.length, caughtCnt: caughtIdxSet.size, saveCost: Math.round(saveCost)
         });
       }
+
+      // 30-day Shopping Search overlay (conversion protection + 30d bleed & trend classification)
+      let overlapGrpCnt = 0;
+      if (state.rawRows30 && state.rawRows30.length) {
+        const g30Map = new Map();
+        for (const r of state.rawRows30) {
+          const gk = `${r.camp}|||${r.ag}`;
+          if (!g30Map.has(gk)) g30Map.set(gk, { totCost: 0, noncCost: 0, clk: 0, conv: 0, rev: 0, convNorms: [], noncRows: [], kwNoncMap: new Map() });
+          const g30 = g30Map.get(gk);
+          g30.totCost += r.cost; g30.clk += (r.clk || 0); g30.conv += r.conv; g30.rev += r.rev;
+          if (r.conv > 0) {
+            g30.convNorms.push(r.kwNorm);
+          } else {
+            g30.noncCost += r.cost;
+            g30.noncRows.push(r);
+            const prev = g30.kwNoncMap.get(r.kwNorm) || { cost: 0, clk: 0 };
+            prev.cost += r.cost; prev.clk += (r.clk || 0);
+            g30.kwNoncMap.set(r.kwNorm, prev);
+          }
+        }
+
+        const safeCands = [];
+        for (const c of cands) {
+          const gk = `${c.camp}|||${c.ag}`;
+          const g30 = g30Map.get(gk);
+          const tokNorm = c.token.toLowerCase().replace(/\s+/g, "");
+          if (g30 && g30.convNorms.some(cn => cn.includes(tokNorm))) continue;
+          let cost30 = 0, clk30 = 0, cnt30 = 0;
+          if (g30) {
+            for (const nr of g30.noncRows) {
+              if (nr.kwNorm.includes(tokNorm)) { cost30 += nr.cost; clk30 += (nr.clk || 0); cnt30++; }
+            }
+          }
+          c.cost30 = Math.round(cost30); c.clk30 = clk30; c.matchCnt30 = cnt30;
+          if (c.cost30 > 0 && (c.cost === 0 || (c.cost30 >= 3000 && c.cost30 / Math.max(c.cost, 1) >= 0.5))) {
+            c.trend = "surge_30d"; c.trendLabel = "30일 급증 ↑";
+          } else if (c.cost30 > 0) {
+            c.trend = "ongoing"; c.trendLabel = "진행형 누수";
+          } else {
+            c.trend = "inactive_30d"; c.trendLabel = "30일 미노출";
+          }
+          safeCands.push(c);
+        }
+        cands.length = 0;
+        safeCands.forEach(c => cands.push(c));
+
+        const safeExact = [];
+        for (const ex of exactCands) {
+          const gk = `${ex.camp}|||${ex.ag}`;
+          const g30 = g30Map.get(gk);
+          if (g30 && g30.convNorms.includes(ex.kwNorm)) continue;
+          const k30 = g30 ? g30.kwNoncMap.get(ex.kwNorm) : null;
+          ex.cost30 = k30 ? Math.round(k30.cost) : 0;
+          ex.clk30 = k30 ? k30.clk : 0;
+          if (ex.cost30 > 0 && (ex.cost === 0 || (ex.cost30 >= 3000 && ex.cost30 / Math.max(ex.cost, 1) >= 0.5))) {
+            ex.trend = "surge_30d"; ex.trendLabel = "30일 급증 ↑";
+          } else if (ex.cost30 > 0) {
+            ex.trend = "ongoing"; ex.trendLabel = "진행형 누수";
+          } else {
+            ex.trend = "inactive_30d"; ex.trendLabel = "30일 미노출";
+          }
+          safeExact.push(ex);
+        }
+        exactCands.length = 0;
+        safeExact.forEach(ex => exactCands.push(ex));
+
+        for (const g of groups) {
+          const g30 = g30Map.get(`${g.camp}|||${g.ag}`);
+          if (g30) {
+            overlapGrpCnt++;
+            g.has30 = true;
+            g.totCost30 = Math.round(g30.totCost);
+            g.noncCost30 = Math.round(g30.noncCost);
+            g.clk30 = g30.clk;
+            g.conv30 = g30.conv;
+            g.rev30 = Math.round(g30.rev);
+            g.roas30 = g.totCost30 > 0 ? (g.rev30 / g.totCost30) * 100 : 0;
+            g.roasDelta = g.totCost30 > 0 ? (g.roas30 - g.roas90) : 0;
+          }
+        }
+      } else {
+        cands.forEach(c => { c.cost30 = 0; c.clk30 = 0; c.matchCnt30 = 0; c.trend = "single"; c.trendLabel = ""; });
+        exactCands.forEach(ex => { ex.cost30 = 0; ex.clk30 = 0; ex.trend = "single"; ex.trendLabel = ""; });
+      }
+      state.shopOverlapGroups = overlapGrpCnt;
+
       groups.sort((a, b) => b.saveCost - a.saveCost);
       state.dedupedCount = totalDeduped;
       state.groups = groups;
@@ -1815,6 +2080,131 @@
       });
     }
 
+    function classifyShopGroupAction(g) {
+      const tRoas = Math.max(10, Number(state.shopTargetRoas) || 300);
+      const isDual = Boolean(state.rawRows30 && state.rawRows30.length);
+      const noncRatio = g.totCost > 0 ? g.noncCost / g.totCost : 0;
+      const r90 = g.roas90 || 0;
+      const r30 = g.roas30 || 0;
+
+      if (isDual && g.has30 && g.totCost30 > 0) {
+        if (r30 >= tRoas * 1.15 && (r90 >= tRoas || r30 - r90 >= 50)) {
+          return { code: "bid_up", label: "입찰가 상향 ↑", cls: "bg-[#e7f7ef] text-[#0a7d4f]", note: `30일 ROAS ${r30.toFixed(0)}% (90일 ${r90.toFixed(0)}%) · 입찰 상향 여력` };
+        }
+        if (r30 < tRoas * 0.75 && g.totCost30 >= 10000) {
+          return { code: "bid_down", label: "입찰가 하향 ↓", cls: "bg-[#ffecee] text-[#d92d20]", note: `30일 ROAS ${r30.toFixed(0)}% 부진/급락 · 입찰 하향·상품 점검` };
+        }
+      }
+      if (g.convCnt >= 1 && r90 >= tRoas * 1.15 && (!isDual || !g.has30 || r30 >= tRoas * 0.9)) {
+        return { code: "bid_up", label: "입찰가 상향 ↑", cls: "bg-[#e7f7ef] text-[#0a7d4f]", note: `ROAS ${r90.toFixed(0)}% (목표 ${tRoas}% 초과) · 입찰가 상향 추천` };
+      }
+      if ((g.convCnt === 0 && g.totCost >= 10000) || (g.totCost >= 10000 && r90 < tRoas * 0.75)) {
+        return { code: "bid_down", label: "입찰가 하향 ↓", cls: "bg-[#ffecee] text-[#d92d20]", note: g.convCnt === 0 ? `전환 0건 (${fmtNum(g.totCost)}원) · 입찰가 하향/OFF 점검` : `ROAS ${r90.toFixed(0)}% 목표 미달 · 입찰가 하향 권장` };
+      }
+      if (noncRatio >= 0.25 || g.saveCost >= 20000) {
+        return { code: "exclude_focus", label: "제외 집중", cls: "bg-violet-100 text-violet-700", note: `비전환 비중 ${(noncRatio * 100).toFixed(0)}% · 구문/일치 제외 우선 정리` };
+      }
+      return { code: "hold", label: "유지·관찰", cls: "bg-[#f2f4f6] text-[#4e5968]", note: `목표 ROAS(${tRoas}%) 부근 안정 운영` };
+    }
+
+    function renderShopCompareBanner() {
+      const banner = document.getElementById("shopCompareBanner");
+      const isShopDual = Boolean(state.rawRows && state.rawRows.length && state.rawRows30 && state.rawRows30.length);
+      document.getElementById("candTrendBar")?.classList.toggle("hidden", !isShopDual);
+      document.getElementById("exactTrendBar")?.classList.toggle("hidden", !isShopDual);
+      document.querySelectorAll(".shop-trend-btn").forEach(btn => {
+        const t = btn.dataset.strend;
+        const active = t === "ALL" ? state.shopTrendFilters.length === 0 : state.shopTrendFilters.includes(t);
+        btn.className = `shop-trend-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition ${active ? "bg-[#191f28] text-white shadow-xs" : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"}`;
+      });
+      if (!banner) return;
+      banner.classList.toggle("hidden", !isShopDual);
+      if (!isShopDual) return;
+
+      const c90 = Math.round(state.rawRows.reduce((s, r) => s + r.cost, 0));
+      const r90 = Math.round(state.rawRows.reduce((s, r) => s + r.rev, 0));
+      const c30 = Math.round(state.rawRows30.reduce((s, r) => s + r.cost, 0));
+      const r30 = Math.round(state.rawRows30.reduce((s, r) => s + r.rev, 0));
+      const roas90T = c90 > 0 ? (r90 / c90) * 100 : 0;
+      const roas30T = c30 > 0 ? (r30 / c30) * 100 : 0;
+      const diff = roas30T - roas90T;
+      const diffSign = diff >= 0 ? `+${diff.toFixed(1)}%p` : `${diff.toFixed(1)}%p`;
+      const ov = state.shopOverlapGroups || 0;
+      if (ov === 0) {
+        banner.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-4 py-2.5";
+        banner.innerHTML = `<div><strong>주의: 쇼핑검색 90일과 30일 파일 간 일치하는 광고그룹이 0개입니다.</strong> 같은 광고계정 파일인지 확인해 주세요.</div><div class="text-[11px] font-semibold shrink-0">30일 파일: ${escHtml(state.shopFile30Name)}</div>`;
+      } else {
+        banner.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium bg-violet-50/90 border border-violet-200/80 text-violet-900 rounded-xl px-4 py-2.5";
+        banner.innerHTML = `<div><strong>쇼핑검색 30일 vs 90일 비교 활성</strong> (공통 그룹 ${fmtNum(ov)}개) · 90일 ROAS <strong>${roas90T.toFixed(1)}%</strong> → 최근 30일 ROAS <strong class="${diff >= 0 ? 'text-[#0a7d4f]' : 'text-[#d92d20]'}">${roas30T.toFixed(1)}% (${diffSign})</strong></div><div class="text-[11px] opacity-80">30일 전환 충돌 자동 차단 · 진행형 누수/30일 급증/미노출 분류 적용</div>`;
+      }
+    }
+
+    function exportShopDiagnosisExcel() {
+      if (!state.groups.length) return showToast("먼저 쇼핑검색 보고서를 올려주세요.");
+      const isDual = Boolean(state.rawRows30 && state.rawRows30.length);
+      const { groupSaveMap } = getLiveSelectionSummary();
+      const enriched = state.groups.map(g => {
+        const live = groupSaveMap.get(`${g.camp}|||${g.ag}`);
+        const gg = { ...g, saveCost: live ? live.saveCost : g.saveCost };
+        return { ...gg, act: classifyShopGroupAction(gg) };
+      });
+
+      const wb = XLSX.utils.book_new();
+      const mapRow = g => {
+        if (isDual) {
+          return {
+            "캠페인": g.camp,
+            "광고그룹": g.ag,
+            "추천 액션": g.act.label,
+            "90일 클릭수": g.clk || 0,
+            "30일 클릭수": g.clk30 || 0,
+            "90일 총비용(원)": g.totCost,
+            "30일 총비용(원)": g.totCost30 || 0,
+            "90일 매출(원)": g.rev,
+            "30일 매출(원)": g.rev30 || 0,
+            "90일 ROAS(%)": Number((g.roas90 || 0).toFixed(1)),
+            "30일 ROAS(%)": Number((g.roas30 || 0).toFixed(1)),
+            "ROAS 변화(%p)": Number((g.roasDelta || 0).toFixed(1)),
+            "90일 비전환비용(원)": g.noncCost,
+            "30일 비전환비용(원)": g.noncCost30 || 0,
+            "선택 제외 절감액(원)": g.saveCost,
+            "진단 가이드": g.act.note
+          };
+        }
+        return {
+          "캠페인": g.camp,
+          "광고그룹": g.ag,
+          "추천 액션": g.act.label,
+          "클릭수": g.clk || 0,
+          "총비용(원)": g.totCost,
+          "전환수": g.convCnt,
+          "전환매출액(원)": g.rev,
+          "ROAS(%)": Number((g.roas90 || 0).toFixed(1)),
+          "목표 ROAS(%)": state.shopTargetRoas,
+          "비전환비용(원)": g.noncCost,
+          "선택 제외 절감액(원)": g.saveCost,
+          "진단 가이드": g.act.note
+        };
+      };
+
+      const sheets = [
+        ["입찰가 조정(통합)", enriched.filter(x => x.act.code === "bid_up" || x.act.code === "bid_down").sort((a, b) => b.totCost - a.totCost)],
+        ["입찰가 상향", enriched.filter(x => x.act.code === "bid_up").sort((a, b) => b.rev - a.rev)],
+        ["입찰가 하향", enriched.filter(x => x.act.code === "bid_down").sort((a, b) => b.totCost - a.totCost)],
+        ["제외 집중", enriched.filter(x => x.act.code === "exclude_focus").sort((a, b) => b.saveCost - a.saveCost)],
+        ["전체 그룹 요약", enriched.sort((a, b) => b.totCost - a.totCost)]
+      ];
+      for (const [name, list] of sheets) {
+        const rows = list.length ? list.map(mapRow) : [{ "안내": `'${name}' 해당 광고그룹이 없습니다.` }];
+        const ws = XLSX.utils.json_to_sheet(rows);
+        autoFitCols(ws, rows, 10, 42);
+        XLSX.utils.book_append_sheet(wb, ws, name);
+      }
+      const dt = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      XLSX.writeFile(wb, `쇼핑검색_입찰제외진단_ROAS${state.shopTargetRoas}_${dt}.xlsx`);
+      showToast("쇼핑검색 입찰·제외 진단 엑셀 다운로드 완료!");
+    }
+
     function renderSummaryTable() {
       const q = document.getElementById("summarySearch").value.trim().toLowerCase();
       const live = getLiveSelectionSummary();
@@ -1830,23 +2220,51 @@
           return (av - bv) * state.sortDir;
         });
       const tbody = document.getElementById("summaryTbody");
-      tbody.innerHTML = filtered.map(g => {
+      renderShopCompareBanner();
+      const isShopDual = Boolean(state.rawRows30 && state.rawRows30.length);
+      const actCounts = { ALL: filtered.length, bid_up: 0, bid_down: 0, exclude_focus: 0, hold: 0 };
+      const withAct = filtered.map(g => {
+        const act = classifyShopGroupAction(g);
+        actCounts[act.code] = (actCounts[act.code] || 0) + 1;
+        return { ...g, act };
+      });
+      document.querySelectorAll(".shop-act-btn").forEach(btn => {
+        const a = btn.dataset.act;
+        const active = a === "ALL" ? state.shopActionFilters.length === 0 : state.shopActionFilters.includes(a);
+        const activeCls = a === "bid_up" ? "bg-[#e7f7ef] text-[#0a7d4f] ring-1 ring-[#0a7d4f]/30"
+          : a === "bid_down" ? "bg-[#ffecee] text-[#d92d20] ring-1 ring-[#d92d20]/30"
+          : a === "exclude_focus" ? "bg-violet-100 text-violet-700 ring-1 ring-violet-300"
+          : "bg-[#191f28] text-white";
+        btn.className = `shop-act-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition ${active ? activeCls : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"}`;
+        const sp = btn.querySelector(".shop-acnt");
+        if (sp) sp.textContent = fmtNum(actCounts[a] || 0);
+      });
+      const shownGroups = state.shopActionFilters.length > 0 ? withAct.filter(g => state.shopActionFilters.includes(g.act.code)) : withAct;
+
+      tbody.innerHTML = shownGroups.map(g => {
         const gkey = `${g.camp}|||${g.ag}`;
         const isDone = Boolean(state.doneGroups[gkey]);
+        const roasHtml = isShopDual && g.has30
+          ? `<div class="font-semibold ${(g.roas30 || 0) >= state.shopTargetRoas ? 'text-[#0a7d4f]' : 'text-[#191f28]'}">${(g.roas90 || 0).toFixed(0)}% → ${(g.roas30 || 0).toFixed(0)}%</div><div class="text-[10.5px] ${g.roasDelta >= 0 ? 'text-[#0a7d4f]' : 'text-[#d92d20]'}">${g.roasDelta >= 0 ? '+' : ''}${g.roasDelta.toFixed(0)}%p</div>`
+          : `<span class="font-semibold ${(g.roas90 || 0) >= state.shopTargetRoas ? 'text-[#0a7d4f]' : ((g.roas90 || 0) === 0 ? 'text-[#d92d20]' : 'text-[#191f28]')}">${(g.roas90 || 0).toFixed(0)}%</span>`;
+        const costHtml = isShopDual && g.has30
+          ? `<div>${fmtNum(g.totCost)}</div><div class="text-[10.5px] text-violet-600">30일 ${fmtNum(g.totCost30)}</div>`
+          : `${fmtNum(g.totCost)}`;
         return `
         <tr class="hover:bg-black/[0.02] cursor-pointer transition ${isDone ? 'opacity-45' : ''}" data-camp="${escHtml(g.camp)}" data-ag="${escHtml(g.ag)}">
           <td class="px-5 py-3 text-[#6e6e73]">${escHtml(g.camp)}</td>
           <td class="px-4 py-3 text-[#111113] font-semibold">${escHtml(g.ag)}</td>
-          <td class="px-4 py-3 text-right tabular">${fmtNum(g.totCost)}</td>
+          <td class="px-3 py-3 text-center whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-semibold ${g.act.cls}" title="${escHtml(g.act.note)}">${escHtml(g.act.label)}</span></td>
+          <td class="px-3 py-3 text-right tabular text-xs">${roasHtml}</td>
+          <td class="px-4 py-3 text-right tabular">${costHtml}</td>
           <td class="px-4 py-3 text-right tabular text-[#6e6e73]">${fmtNum(g.noncCost)}</td>
-          <td class="px-4 py-3 text-right tabular">${fmtNum(g.candCnt)}</td>
-          <td class="px-4 py-3 text-right tabular">${fmtNum(g.caughtCnt)}건</td>
+          <td class="px-3 py-3 text-right tabular">${fmtNum(g.candCnt)}</td>
           <td class="px-4 py-3 text-right tabular font-semibold text-[#059669]">${fmtNum(g.saveCost)}</td>
-          <td class="px-4 py-3 text-right tabular text-[#059669]">${fmtPct(g.noncCost > 0 ? g.saveCost / g.noncCost : 0)}</td>
+          <td class="px-3 py-3 text-right tabular text-[#059669]">${fmtPct(g.noncCost > 0 ? g.saveCost / g.noncCost : 0)}</td>
           <td class="px-3 py-3 text-center"><button type="button" class="quick-copy-btn px-2.5 py-1 text-[11px] font-medium rounded-full bg-black/[0.05] text-[#111113] hover:bg-black/[0.1] cursor-pointer" data-gkey="${escHtml(gkey)}">복사</button></td>
           <td class="px-3 py-3 text-center"><input type="checkbox" class="group-done-check accent-[#2563eb] w-4 h-4 cursor-pointer" data-gkey="${escHtml(gkey)}" ${isDone ? "checked" : ""} /></td>
         </tr>`;
-      }).join("") || `<tr><td colspan="10" class="px-5 py-10 text-center text-[#6e6e73]">일치하는 광고그룹이 없습니다.</td></tr>`;
+      }).join("") || `<tr><td colspan="11" class="px-5 py-10 text-center text-[#6e6e73]">일치하는 광고그룹이 없습니다.</td></tr>`;
 
       tbody.querySelectorAll(".quick-copy-btn").forEach(btn => {
         btn.addEventListener("click", e => {
@@ -1901,7 +2319,9 @@
       const cat = document.getElementById("catFilter").value;
       const q = document.getElementById("candSearch").value.trim().toLowerCase();
       const selOnly = document.getElementById("candSelectedOnly")?.checked === true;
+      const isShopDual = Boolean(state.rawRows30 && state.rawRows30.length);
       return state.cands.filter(c => {
+        if (isShopDual && state.shopTrendFilters.length > 0 && !state.shopTrendFilters.includes(c.trend)) return false;
         if (selOnly && !c.selected) return false;
         if (gk !== "ALL" && `${c.camp}|||${c.ag}` !== gk) return false;
         if (cat !== "ALL" && c.cat !== cat) return false;
@@ -2053,6 +2473,14 @@
       return { campSpend, agSpend };
     }
 
+    function shopTrendBadgeHtml(item) {
+      if (!state.rawRows30 || !state.rawRows30.length || !item.trendLabel) return "";
+      const cls = item.trend === "surge_30d" ? "bg-[#fff4e5] text-[#b45309]"
+        : item.trend === "ongoing" ? "bg-[#ffecee] text-[#d92d20]"
+        : "bg-[#f2f4f6] text-[#8b95a1]";
+      return `<span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls} ml-1">${escHtml(item.trendLabel)}</span>`;
+    }
+
     function compareBySortMode(aName, aSave, aSpend, bName, bSave, bSpend) {
       if (state.listSortMode === "spend") return (bSpend - aSpend) || (bSave - aSave) || aName.localeCompare(bName, "ko");
       if (state.listSortMode === "name") return aName.localeCompare(bName, "ko");
@@ -2102,6 +2530,8 @@
           });
 
           const agHtml = sortedAgs.map(([agName, items]) => {
+            if (state.listSortMode === "cost30") items.sort((a, b) => (b.cost30 || 0) - (a.cost30 || 0) || b.cost - a.cost);
+            else items.sort((a, b) => b.cost - a.cost || b.matchCnt - a.matchCnt);
             const gk = `${campName}|||${agName}`;
             const selItems = items.filter(x => x.selected);
             const selCost = selItems.reduce((a, b) => a + b.cost, 0);
@@ -2132,11 +2562,11 @@
                       return `
                       <tr class="hover:bg-black/[0.015]">
                         <td class="px-4 py-2.5 w-10 text-center"><input type="checkbox" class="cand-check accent-[#2563eb] w-4 h-4 cursor-pointer" data-idx="${gIdx}" ${c.selected ? "checked" : ""} /></td>
-                        <td class="px-3 py-2.5 font-semibold text-[#111113] w-28">${escHtml(c.token)}</td>
+                        <td class="px-3 py-2.5 font-semibold text-[#111113] whitespace-nowrap">${escHtml(c.token)}${shopTrendBadgeHtml(c)}</td>
                         <td class="px-3 py-2.5 w-28"><span class="inline-flex px-2 py-0.5 rounded-full bg-black/[0.045] text-[#6e6e73] text-[11px]">${escHtml(c.cat)}</span></td>
                         <td class="px-3 py-2.5 w-44 whitespace-nowrap">${collisionBadgeHtml(c, gIdx)}</td>
                         <td class="px-3 py-2.5 text-right tabular text-[#6e6e73] w-20">${fmtNum(c.matchCnt)}건</td>
-                        <td class="px-3 py-2.5 text-right tabular font-semibold text-[#059669] w-28">${fmtNum(c.cost)}원</td>
+                        <td class="px-3 py-2.5 text-right tabular font-semibold text-[#059669] w-32"><div>${fmtNum(c.cost)}원</div>${state.rawRows30 && state.rawRows30.length ? `<div class="text-[10.5px] font-medium ${c.cost30 > 0 ? 'text-violet-600' : 'text-[#8b95a1]'}">30일 ${fmtNum(c.cost30 || 0)}원</div>` : ''}</td>
                         <td class="px-4 py-2.5 text-xs text-[#6e6e73] truncate max-w-xs" title="${escHtml(c.sample)}">${escHtml(c.sample)}</td>
                       </tr>`;
                     }).join("")}
@@ -2450,7 +2880,9 @@
       const selOnly = document.getElementById("exactSelectedOnly")?.checked === true;
       const phraseMap = getSelectedPhraseTokenMap();
 
+      const isShopDual = Boolean(state.rawRows30 && state.rawRows30.length);
       return state.exactCands.filter(ex => {
+        if (isShopDual && state.shopTrendFilters.length > 0 && !state.shopTrendFilters.includes(ex.trend)) return false;
         if (selOnly && !ex.selected) return false;
         if (gk !== "ALL" && `${ex.camp}|||${ex.ag}` !== gk) return false;
         if (reason !== "ALL" && ex.reason !== reason) return false;
@@ -2537,6 +2969,8 @@
         });
 
         const agHtml = sortedExAgs.map(([ag, list]) => {
+          if (state.listSortMode === "cost30") list.sort((a, b) => (b.cost30 || 0) - (a.cost30 || 0) || b.cost - a.cost);
+          else list.sort((a, b) => b.cost - a.cost || b.clk - a.clk);
           const gk = `${camp}|||${ag}`;
           const agSel = list.filter(x => x.selected);
           const agCost = agSel.reduce((s, x) => s + (x.cost || 0), 0);
@@ -2585,6 +3019,7 @@
                           <td class="px-3 py-2.5">
                             <div class="flex items-center gap-1.5 flex-wrap">
                               <span class="font-semibold text-slate-900">${escHtml(ex.kw)}</span>
+                              ${shopTrendBadgeHtml(ex)}
                               ${covered ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-500">구문 커버됨</span>` : ``}
                             </div>
                           </td>
@@ -2592,9 +3027,9 @@
                             <span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-medium border ${reasonBadgeStyle(ex.reason)}">${escHtml(ex.reason)}</span>
                           </td>
                           <td class="px-3 py-2.5 text-center">${hitBtn}</td>
-                          <td class="px-3 py-2.5 text-right tabular text-slate-600">${fmtNum(ex.clk)}회</td>
+                          <td class="px-3 py-2.5 text-right tabular text-slate-600">${fmtNum(ex.clk)}회${state.rawRows30 && state.rawRows30.length ? `<div class="text-[10.5px] text-slate-400">30일 ${fmtNum(ex.clk30 || 0)}회</div>` : ''}</td>
                           <td class="px-3 py-2.5 text-right tabular text-slate-500">${fmtNum(ex.cpc)}원</td>
-                          <td class="px-4 py-2.5 text-right tabular font-semibold text-blue-600">${fmtNum(ex.cost)}원</td>
+                          <td class="px-4 py-2.5 text-right tabular font-semibold text-blue-600"><div>${fmtNum(ex.cost)}원</div>${state.rawRows30 && state.rawRows30.length ? `<div class="text-[10.5px] font-medium ${ex.cost30 > 0 ? 'text-violet-600' : 'text-slate-400'}">30일 ${fmtNum(ex.cost30 || 0)}원</div>` : ''}</td>
                         </tr>`;
                     }).join("")}
                   </tbody>
@@ -2970,7 +3405,14 @@
       const selOnly = document.getElementById("plSelectedOnly")?.checked === true;
       const hasBoth = state.powerlinkRows.length > 0 && state.powerlink30Rows.length > 0;
       return state.plItems.filter(it => {
-        if (!ignoreBucket && state.plBucket !== "ALL" && it.bucket !== state.plBucket) return false;
+        if (!ignoreBucket && state.plBucket !== "ALL") {
+          if (state.plBucket === "bid_adjust") {
+            if (it.bucket !== "bid_down" && it.bucket !== "bid_up") return false;
+            if (state.plBidSubFilter !== "ALL" && it.bucket !== state.plBidSubFilter) return false;
+          } else if (it.bucket !== state.plBucket) {
+            return false;
+          }
+        }
         if (hasBoth && state.plTrendFilters.length > 0 && !state.plTrendFilters.includes(it.trend)) return false;
         if (selOnly && !it.selected) return false;
         if (gk !== "ALL" && `${it.camp}|||${it.ag}` !== gk) return false;
@@ -3062,19 +3504,31 @@
       document.getElementById("plKpiExtSave").textContent = `${fmtNum(extExcls.reduce((s, x) => s + x.cost, 0))}원`;
 
       const bucketStyles = {
-        bid_down: "bg-[#ffecee] text-[#d92d20] ring-1 ring-[#d92d20]/25",
-        bid_up: "bg-[#e7f7ef] text-[#0a7d4f] ring-1 ring-[#0a7d4f]/25",
+        bid_adjust: "bg-[#191f28] text-white shadow-xs",
         ext_add: "bg-[#e8f3ff] text-[#1b64da] ring-1 ring-[#3182f6]/25",
         ext_exclude: "bg-violet-100 text-violet-700 ring-1 ring-violet-300",
         ALL: "bg-[#191f28] text-white"
       };
-      const counts = { bid_down: downs.length, bid_up: ups.length, ext_add: extAdds.length, ext_exclude: extExcls.length, ALL: state.plItems.length };
+      const counts = { bid_adjust: downs.length + ups.length, ext_add: extAdds.length, ext_exclude: extExcls.length, ALL: state.plItems.length };
       document.querySelectorAll(".pl-bucket-btn").forEach(btn => {
         const b = btn.dataset.bucket;
         const active = state.plBucket === b;
         btn.className = `pl-bucket-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition ${active ? bucketStyles[b] : "bg-[#f2f4f6] text-[#4e5968] hover:bg-[#e5e8eb]"}`;
         const sp = btn.querySelector(".pl-bcnt");
         if (sp) sp.textContent = fmtNum(counts[b] || 0);
+      });
+
+      const subBar = document.getElementById("plBidSubBar");
+      if (subBar) subBar.classList.toggle("hidden", state.plBucket !== "bid_adjust");
+      const subDownEl = document.getElementById("plSubDownCnt");
+      const subUpEl = document.getElementById("plSubUpCnt");
+      if (subDownEl) subDownEl.textContent = fmtNum(downs.length);
+      if (subUpEl) subUpEl.textContent = fmtNum(ups.length);
+      document.querySelectorAll(".pl-bidsub-btn").forEach(btn => {
+        const s = btn.dataset.bidsub;
+        const active = state.plBidSubFilter === s;
+        const activeCls = s === "bid_down" ? "bg-[#ffecee] text-[#d92d20] shadow-xs" : (s === "bid_up" ? "bg-[#e7f7ef] text-[#0a7d4f] shadow-xs" : "bg-white text-[#191f28] shadow-xs");
+        btn.className = `pl-bidsub-btn px-2.5 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition ${active ? activeCls : "text-[#4e5968] hover:text-[#191f28]"}`;
       });
 
       document.querySelectorAll(".pl-trend-btn").forEach(btn => {
@@ -3284,6 +3738,9 @@
             "검색유형": it.matchType,
             "추천 액션": it.actionLabel,
             "90→30 추세": it.trendLabel,
+            "90일 클릭수": it.k90,
+            "30일 클릭수": it.k30,
+            "평균 CPC(원)": it.cpc,
             "90일 비용(원)": it.c90,
             "30일 비용(원)": it.c30,
             "90일 전환": it.v90,
@@ -3316,6 +3773,7 @@
       };
 
       const sheets = [
+        ["입찰가 조정(통합)", allSel.filter(x => x.bucket === "bid_down" || x.bucket === "bid_up").sort((a, b) => a.camp.localeCompare(b.camp) || a.ag.localeCompare(b.ag) || b.cost - a.cost)],
         ["입찰가 하향·OFF", allSel.filter(x => x.bucket === "bid_down").sort((a, b) => b.cost - a.cost)],
         ["입찰가 상향", allSel.filter(x => x.bucket === "bid_up").sort((a, b) => b.rev - a.rev)],
         ["확장_키워드추가", allSel.filter(x => x.bucket === "ext_add").sort((a, b) => b.rev - a.rev)],
@@ -3470,6 +3928,7 @@
               "매칭 건수": c.matchCnt || 0,
               "클릭수": c.clicks || 0,
               "매칭 비용(원)": c.cost || 0,
+              ...(state.rawRows30 && state.rawRows30.length ? { "90→30 추세": c.trendLabel || "-", "30일 비용(원)": c.cost30 || 0, "30일 클릭수": c.clk30 || 0 } : {}),
               "타그룹 충돌 건수": c.otherHit || 0,
               "대표 검색어 예시": c.sample || ""
             });
@@ -3498,6 +3957,7 @@
               "클릭수": ex.clk || 0,
               "평균 CPC(원)": ex.cpc || 0,
               "총비용(원)": ex.cost || 0,
+              ...(state.rawRows30 && state.rawRows30.length ? { "90→30 추세": ex.trendLabel || "-", "30일 비용(원)": ex.cost30 || 0, "30일 클릭수": ex.clk30 || 0 } : {}),
               "타그룹 충돌 건수": ex.otherHit || 0
             });
           });
@@ -3752,6 +4212,12 @@
         renderPowerlink();
       });
     });
+    document.querySelectorAll(".pl-bidsub-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.plBidSubFilter = btn.dataset.bidsub;
+        renderPowerlink();
+      });
+    });
     document.getElementById("plGroupSelect")?.addEventListener("change", e => {
       state.plSelectedGroupKey = e.target.value;
       if (state.plSelectedGroupKey !== "ALL") state.plExpandedCamps[state.plSelectedGroupKey.split("|||")[0]] = true;
@@ -3782,6 +4248,58 @@
       showToast(`파워링크 ${toks.length}개 키워드 복사 완료`);
     });
     document.getElementById("plExportExcelBtn")?.addEventListener("click", exportPowerlinkExcel);
+    document.getElementById("file30Input")?.addEventListener("change", e => {
+      if (e.target.files[0]) handle30DayFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("clear30Btn")?.addEventListener("click", () => {
+      state.rawRows30 = null; state.shopFile30Name = ""; state.shopFile30Meta = ""; state.shopOverlapGroups = 0; state.shopTrendFilters = [];
+      state.powerlink30Rows = []; state.plFile30Name = ""; state.plFile30Meta = ""; state.plTrendFilters = [];
+      updateHeader30UI();
+      if (state.rawRows) runAnalysis();
+      analyzePowerlink();
+      renderAll();
+      showToast("30일 비교 파일이 해제되었습니다.");
+    });
+    document.getElementById("shopTargetRoas")?.addEventListener("input", e => {
+      state.shopTargetRoas = Math.max(10, Number(e.target.value) || 300);
+      renderSummaryTable();
+    });
+    document.querySelectorAll(".shop-roas-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.shopTargetRoas = Number(btn.dataset.roas) || 300;
+        const inp = document.getElementById("shopTargetRoas");
+        if (inp) inp.value = state.shopTargetRoas;
+        renderSummaryTable();
+      });
+    });
+    document.querySelectorAll(".shop-act-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const a = btn.dataset.act;
+        if (a === "ALL") state.shopActionFilters = [];
+        else {
+          const idx = state.shopActionFilters.indexOf(a);
+          if (idx >= 0) state.shopActionFilters.splice(idx, 1);
+          else state.shopActionFilters.push(a);
+        }
+        renderSummaryTable();
+      });
+    });
+    document.querySelectorAll(".shop-trend-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.strend;
+        if (t === "ALL") state.shopTrendFilters = [];
+        else {
+          const idx = state.shopTrendFilters.indexOf(t);
+          if (idx >= 0) state.shopTrendFilters.splice(idx, 1);
+          else state.shopTrendFilters.push(t);
+        }
+        renderShopCompareBanner();
+        renderCandidates();
+        renderExactCandidates();
+      });
+    });
+    document.getElementById("exportShopDiagBtn")?.addEventListener("click", exportShopDiagnosisExcel);
     document.getElementById("plFile90Input")?.addEventListener("change", e => {
       if (e.target.files[0]) parsePowerlinkOnlyFile(e.target.files[0], "90d");
       e.target.value = "";
